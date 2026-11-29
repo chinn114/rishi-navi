@@ -173,7 +173,6 @@
     const required = DATA.categories.reduce((s, c) => s + c.required, 0);
     const pct = Math.min(100, (total / required) * 100);
 
-    $("#student-meta").textContent = DATA.studentLabel;
     $("#total-earned").textContent = total;
     $("#total-required").textContent = required;
     $("#total-pct").textContent = pct.toFixed(1) + "%";
