@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <button id="plan-switch" class="plan-switch" type="button" aria-label="プランを切り替える">無料版</button>
@@ -42,9 +42,9 @@
           <li><span class="pt-ico">✓</span>PDFは端末内で処理。外部に送信しません</li>
         </ul>
 
-        <button id="btn-sample" class="btn btn-primary">サンプルで試す</button>
+        <button id="btn-sample" class="btn btn-primary" hidden>0単位から試す</button>
         <button id="btn-manual" class="btn btn-primary" hidden>手動で単位を入力</button>
-        <label id="pdf-label" class="btn btn-ghost" for="pdf-input">成績PDFを読み込む</label>
+        <label id="pdf-label" class="btn btn-ghost" for="pdf-input" hidden>成績PDFを読み込む</label>
         <input id="pdf-input" type="file" accept="application/pdf" hidden />
 
         <p class="plan-hint" id="plan-note" hidden>無料版は手動入力のみです。会員版に切り替えると、成績PDFの自動読み取りと科目群の判定が使えます。</p>
@@ -102,7 +102,7 @@
           <div id="category-list" class="category-list"></div>
         </section>
 
-        <section class="card" id="card-groups">
+        <section class="card" id="card-groups" hidden>
           <div class="card-head">
             <h3 class="card-title">選択必修の科目群</h3>
             <span class="badge">学生便覧の記号</span>
@@ -111,7 +111,7 @@
           <p class="group-note">科目群ごとに最低単位数が決まっています。1つでも不足すると卒業できません。</p>
         </section>
 
-        <section class="card" id="card-courses">
+        <section class="card" id="card-courses" hidden>
           <div class="card-head">
             <h3 class="card-title">おすすめ科目</h3>
             <span class="badge" id="source-badge">サンプルデータ</span>
@@ -128,7 +128,7 @@
         </section>
       </main>
 
-      <div class="planbar" id="planbar">
+      <div class="planbar" id="planbar" hidden>
         <div class="planbar-info">
           <span id="plan-count">0科目</span>
           <strong id="plan-credits">0単位</strong>
@@ -153,7 +153,7 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="data.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="data.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

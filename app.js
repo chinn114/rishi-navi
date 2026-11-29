@@ -35,13 +35,17 @@
   /* ---------------- screen ---------------- */
   function show(name) {
     $$(".screen").forEach((el) => el.classList.toggle("is-active", el.id === "screen-" + name));
+    if (document.body) document.body.classList.toggle("is-dashboard", name === "dashboard");
     window.scrollTo(0, 0);
   }
 
   /* ---------------- data ---------------- */
-  function loadSample() {
-    state.transcript = DATA.transcript.map(byCode).filter(Boolean);
-    state.source = "sample";
+  /* 会員版の初期状態：0単位から始める（サンプルデータは使わない） */
+  function startBlank() {
+    state.transcript = [];
+    state.source = "blank";
+    state.pdfEarned = null;
+    state.pdfNote = null;
     state.selected.clear();
     state.enrolled.clear();
   }
@@ -107,6 +111,7 @@
     const sw = $("#plan-switch");
     sw.textContent = pro ? "会員版" : "無料版";
     sw.classList.toggle("is-pro", pro);
+    document.body && document.body.classList.toggle("is-pro", pro);
     $("#btn-sample").hidden = !pro;
     $("#btn-manual").hidden = pro;
     $("#pdf-label").hidden = !pro;
@@ -152,7 +157,7 @@
 
   function togglePlan() {
     state.plan = isPro() ? "free" : "pro";
-    if (isPro() && !state.transcript.length) loadSample();
+    if (isPro() && !state.transcript.length) startBlank();
     const params = new URLSearchParams(location.search);
     if (isPro()) params.set("plan", "pro");
     else params.delete("plan");
@@ -178,7 +183,7 @@
       ? "手動入力"
       : state.source === "pdf"
         ? "PDFから" + state.transcript.length + "科目" + (state.pdfEarned ? "・" + state.pdfEarned.total + "単位" : "")
-        : "サンプルデータ";
+        : "未読み込み";
     const note = $("#pdf-note");
     note.hidden = !state.pdfNote;
     note.textContent = state.pdfNote || "";
@@ -204,6 +209,11 @@
 
   function renderAlert() {
     const box = $("#alert-box");
+    /* まだ何も読み込んでいない 0 単位の状態では警告を出さない */
+    if (!state.transcript.length && !state.pdfEarned) {
+      box.hidden = true;
+      return;
+    }
     const taken = new Set(state.transcript.map((c) => c.code));
     const gs = groupShortfalls();
     const missing = state.pdfEarned
@@ -676,7 +686,7 @@
 
   /* ---------------- flows ---------------- */
   async function startSample() {
-    loadSample();
+    startBlank();
     await loadingSequence();
     renderDashboard();
     show("dashboard");
@@ -701,11 +711,10 @@
         ? "PDFから " + res.matched.length + "科目・修得" + res.earned.total + "単位 を読み取りました。修得済みの科目は選択肢から外しています。"
         : "PDFから " + res.matched.length + "科目 を読み取りました。修得済みの科目は選択肢から外しています。";
     } else {
-      loadSample();
-      state.pdfEarned = null;
+      startBlank();
       state.pdfNote = res && res.matched
-        ? "PDFからは " + res.matched.length + "科目 しか読み取れませんでした（サンプルで表示中）。"
-        : "PDFの文字を読み取れませんでした（画像PDFか、科目名がデータと一致しない可能性）。サンプルで表示中。";
+        ? "PDFからは " + res.matched.length + "科目 しか読み取れませんでした。0単位の状態で表示しています。"
+        : "PDFの文字を読み取れませんでした（画像PDFか、科目名がデータと一致しない可能性）。0単位の状態で表示しています。";
     }
     renderDashboard();
     show("dashboard");
