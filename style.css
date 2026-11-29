@@ -588,8 +588,8 @@ body.no-scroll { overflow: hidden; }
 /* ===== プラン切替（無料版／会員版） ===== */
 .plan-switch {
   position: fixed;
-  top: 10px;
-  right: 10px;
+  top: calc(10px + env(safe-area-inset-top));
+  right: max(10px, calc(50% - 230px + 10px));
   z-index: 60;
   font-family: inherit;
   font-size: 12px;
