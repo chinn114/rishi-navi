@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <button id="plan-switch" class="plan-switch" type="button" aria-label="プランを切り替える">無料版</button>
   <div class="app">
 
     <!-- ============ Landing ============ -->
@@ -42,8 +43,11 @@
         </ul>
 
         <button id="btn-sample" class="btn btn-primary">サンプルで試す</button>
-        <label class="btn btn-ghost" for="pdf-input">成績PDFを読み込む</label>
+        <button id="btn-manual" class="btn btn-primary" hidden>手動で単位を入力</button>
+        <label id="pdf-label" class="btn btn-ghost" for="pdf-input">成績PDFを読み込む</label>
         <input id="pdf-input" type="file" accept="application/pdf" hidden />
+
+        <p class="plan-hint" id="plan-note" hidden>無料版は手動入力のみです。会員版に切り替えると、成績PDFの自動読み取りと科目群の判定が使えます。</p>
 
         <p class="install-hint">iPhone：共有 →「ホーム画面に追加」／ Android：メニュー →「アプリをインストール」</p>
       </div>
@@ -81,6 +85,15 @@
           <p class="total-note" id="total-note">卒業まであと0単位</p>
         </section>
 
+        <section class="card" id="manual-card" hidden>
+          <div class="card-head">
+            <h3 class="card-title">手動で単位を入力</h3>
+            <span class="badge">無料版</span>
+          </div>
+          <p class="list-note">各区分の修得単位数を入力してください。入力すると過不足が再計算されます。</p>
+          <div id="manual-fields" class="manual-fields"></div>
+        </section>
+
         <section id="alert-box" class="alert" hidden></section>
         <p class="pdf-note" id="pdf-note" hidden></p>
 
@@ -89,7 +102,7 @@
           <div id="category-list" class="category-list"></div>
         </section>
 
-        <section class="card">
+        <section class="card" id="card-groups">
           <div class="card-head">
             <h3 class="card-title">選択必修の科目群</h3>
             <span class="badge">学生便覧の記号</span>
@@ -98,7 +111,7 @@
           <p class="group-note">科目群ごとに最低単位数が決まっています。1つでも不足すると卒業できません。</p>
         </section>
 
-        <section class="card">
+        <section class="card" id="card-courses">
           <div class="card-head">
             <h3 class="card-title">おすすめ科目</h3>
             <span class="badge" id="source-badge">サンプルデータ</span>
@@ -109,7 +122,7 @@
           <div id="course-list" class="course-list"></div>
         </section>
 
-        <section class="card senior-card">
+        <section class="card senior-card" id="card-senior">
           <h3 class="card-title">先輩の履修例</h3>
           <p>「3年前期は専門必修を固めると、4年次に余裕が生まれます。教養は1・2年で取り切るのがおすすめ。」<span class="senior-name">— 4年生・Aさん</span></p>
         </section>

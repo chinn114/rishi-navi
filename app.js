@@ -16,8 +16,13 @@
     term: "all",
     source: "sample",
     pdfNote: null,
-    pdfEarned: null
+    pdfEarned: null,
+    /* プラン：無料版は手動入力のみ、会員版はPDF読み取りと科目群判定が使える */
+    plan: new URLSearchParams(location.search).get("plan") === "pro" ? "pro" : "free",
+    manual: {}
   };
+
+  const isPro = () => state.plan === "pro";
 
   const CAT = {};
   DATA.categories.forEach((c) => (CAT[c.id] = c));
@@ -44,6 +49,11 @@
   function computeStats() {
     const earned = {};
     DATA.categories.forEach((c) => (earned[c.id] = 0));
+    if (!isPro()) {
+      DATA.categories.forEach((c) => (earned[c.id] = state.manual[c.id] || 0));
+      const total = DATA.categories.reduce((s, c) => s + (state.manual[c.id] || 0), 0);
+      return { earned, total };
+    }
     if (state.pdfEarned) {
       Object.keys(state.pdfEarned.cats).forEach((k) => {
         if (earned[k] !== undefined) earned[k] = state.pdfEarned.cats[k];
@@ -91,6 +101,67 @@
     return m;
   }
 
+  /* ---------------- plan（無料版／会員版） ---------------- */
+  function applyPlanUI() {
+    const pro = isPro();
+    const sw = $("#plan-switch");
+    sw.textContent = pro ? "会員版" : "無料版";
+    sw.classList.toggle("is-pro", pro);
+    $("#btn-sample").hidden = !pro;
+    $("#btn-manual").hidden = pro;
+    $("#pdf-label").hidden = !pro;
+    $("#manual-card").hidden = pro;
+    $("#card-groups").hidden = !pro;
+    $("#card-courses").hidden = !pro;
+    $("#planbar").hidden = !pro;
+    $("#plan-note").hidden = pro;
+  }
+
+  function renderManual() {
+    const box = $("#manual-fields");
+    if (!box.children.length) {
+      DATA.categories.forEach((c) => {
+        const row = document.createElement("label");
+        row.className = "manual-field";
+        row.innerHTML =
+          '<span class="mf-name">' + c.name + "</span>" +
+          '<span class="mf-count"><input type="number" min="0" max="200" step="1" inputmode="numeric" value="' +
+          (state.manual[c.id] || 0) + '" data-mf="' + c.id + '"><em>/ ' + c.required + "単位</em></span>";
+        box.appendChild(row);
+      });
+      box.addEventListener("input", (e) => {
+        const id = e.target.dataset.mf;
+        if (!id) return;
+        const v = Math.max(0, Math.min(200, parseInt(e.target.value, 10) || 0));
+        state.manual[id] = v;
+        renderDashboard();
+      });
+    }
+  }
+
+  function startManual() {
+    state.source = "manual";
+    state.transcript = [];
+    state.pdfEarned = null;
+    state.pdfNote = null;
+    state.selected.clear();
+    state.enrolled.clear();
+    renderDashboard();
+    show("dashboard");
+  }
+
+  function togglePlan() {
+    state.plan = isPro() ? "free" : "pro";
+    if (isPro() && !state.transcript.length) loadSample();
+    const params = new URLSearchParams(location.search);
+    if (isPro()) params.set("plan", "pro");
+    else params.delete("plan");
+    const qs = params.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    if ($("#screen-dashboard").classList.contains("is-active")) renderDashboard();
+    else applyPlanUI();
+  }
+
   /* ---------------- render ---------------- */
   function renderDashboard() {
     const { earned, total } = computeStats();
@@ -103,8 +174,9 @@
     $("#total-pct").textContent = pct.toFixed(1) + "%";
     $("#total-note").textContent =
       total >= required ? "卒業要件を満たしています" : "卒業まであと" + (required - total) + "単位";
-    $("#source-badge").textContent =
-      state.source === "pdf"
+    $("#source-badge").textContent = !isPro()
+      ? "手動入力"
+      : state.source === "pdf"
         ? "PDFから" + state.transcript.length + "科目" + (state.pdfEarned ? "・" + state.pdfEarned.total + "単位" : "")
         : "サンプルデータ";
     const note = $("#pdf-note");
@@ -116,12 +188,18 @@
     bar.style.width = "0%";
     requestAnimationFrame(() => requestAnimationFrame(() => (bar.style.width = pct + "%")));
 
-    renderAlert();
+    applyPlanUI();
+    if (isPro()) {
+      renderAlert();
+      renderGroups();
+      renderFilters(earned);
+      renderCourses(earned);
+      updatePlanBar();
+    } else {
+      $("#alert-box").hidden = true;
+      renderManual();
+    }
     renderCategories(earned);
-    renderGroups();
-    renderFilters(earned);
-    renderCourses(earned);
-    updatePlanBar();
   }
 
   function renderAlert() {
@@ -605,6 +683,7 @@
   }
 
   async function startPdf(file) {
+    if (!isPro()) return;
     state.selected.clear();
     state.enrolled.clear();
     let res = null;
@@ -647,6 +726,8 @@
   /* ---------------- init ---------------- */
   document.addEventListener("DOMContentLoaded", () => {
     $("#btn-sample").addEventListener("click", startSample);
+    $("#btn-manual").addEventListener("click", startManual);
+    $("#plan-switch").addEventListener("click", togglePlan);
 
     $("#pdf-input").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
@@ -667,9 +748,13 @@
     });
 
     show("landing");
+    applyPlanUI();
 
     /* ?demo=1 でダッシュボードを直接開く（発表・スクショ用） */
-    if (new URLSearchParams(location.search).has("demo")) startSample();
+    if (new URLSearchParams(location.search).has("demo")) {
+      if (isPro()) startSample();
+      else startManual();
+    }
   });
 
   /* ---------------- PWA ---------------- */
