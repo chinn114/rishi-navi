@@ -35,7 +35,8 @@
   /* ---------------- screen ---------------- */
   function show(name) {
     $$(".screen").forEach((el) => el.classList.toggle("is-active", el.id === "screen-" + name));
-    if (document.body) document.body.classList.toggle("is-dashboard", name === "dashboard");
+    const sw = $("#plan-switch");
+    if (sw) sw.hidden = name !== "landing";
     window.scrollTo(0, 0);
   }
 

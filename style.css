@@ -221,8 +221,6 @@ body.no-scroll { overflow: hidden; }
 }
 .topbar-sub { margin: 0; font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
 .topbar-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.01em; }
-/* プラン切替ボタン（右上固定）と重ならないよう、ダッシュボードの上部に余白を確保 */
-body.is-dashboard .topbar { padding-top: calc(46px + env(safe-area-inset-top)); }
 
 .content { padding: 2px 16px calc(118px + env(safe-area-inset-bottom)); }
 
