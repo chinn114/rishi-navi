@@ -312,12 +312,13 @@
           .map((c) => {
             const done = taken.has(c.code);
             const en = state.enrolled.has(c.code);
+            /* PDFモード：修得済みは自動。未修得のものは「履修中」だけ手動で付けられる */
             const right = autoReq
-              ? done
-                ? '<span class="req-state is-ok">✓ 修得済み</span>'
-                : en
-                  ? '<span class="req-state is-en">履修中</span>'
-                  : '<span class="req-state">未修得</span>'
+              ? '<div class="req-btns">' +
+                (done
+                  ? '<span class="req-state is-ok">✓ 修得済み</span>'
+                  : '<button class="req-btn req-en' + (en ? " is-on" : "") + '" type="button" data-enroll3="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>") +
+                "</div>"
               : '<div class="req-btns">' +
                 '<button class="req-btn req-earn' + (done ? " is-on" : "") + '" type="button" data-earned2="' + c.code + '">取得済み</button>' +
                 '<button class="req-btn req-en' + (en ? " is-on" : "") + '" type="button" data-enroll3="' + c.code + '">履修中</button>' +
