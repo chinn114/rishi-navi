@@ -470,9 +470,15 @@
     box.hidden = false;
     const earned = computeStats().earned;
     const taken = new Set(state.transcript.map((c) => c.code));
+    const takenNames = new Set(state.transcript.map((c) => normalize(c.name)));
     const termOrder = { "前期": 0, "後期": 1, "通年": 2, "集中": 3 };
     const list = DATA.courses
-      .filter((c) => c.group === gid && !taken.has(c.code))
+      .filter(
+        (c) =>
+          c.group === gid &&
+          !taken.has(c.code) &&
+          !takenNames.has(normalize(c.name))
+      )
       .sort(
         (a, b) =>
           a.year - b.year ||
@@ -483,7 +489,18 @@
       box.innerHTML = '<p class="empty">この群の科目はすべて修得済みです</p>';
       return;
     }
-    box.innerHTML = list
+    const matchedUnits = DATA.courses
+      .filter((c) => c.group === gid && taken.has(c.code))
+      .reduce((s, c) => s + c.credits, 0);
+    const pdfUnits = state.pdfEarned ? state.pdfEarned.groups[gid] || 0 : 0;
+    const gapNote =
+      pdfUnits > matchedUnits
+        ? '<p class="group-warn">PDF上は ' + pdfUnits + "単位 修得済みですが、科目名が一致せず " +
+          (pdfUnits - matchedUnits) + "単位 分は一覧に残っています。</p>"
+        : "";
+    box.innerHTML =
+      gapNote +
+      list
       .map((c) => {
         const on = state.selected.has(c.code);
         const en = state.enrolled.has(c.code);
