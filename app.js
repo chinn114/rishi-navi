@@ -371,12 +371,14 @@
             tag +
             "</button>" +
             '<button class="cc-enroll" type="button" data-enroll2="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>" +
-            '<span class="cc-mark">' + (en ? "—" : on ? "✓" : "＋") + "</span>" +
+            '<button class="cc-mark" type="button" data-pick="' + c.code + '" aria-label="計画に追加">' +
+            (en ? "—" : on ? "✓" : "＋") +
+            "</button>" +
             "</div>"
           );
         })
         .join("");
-    $$('[data-cat-body="' + id + '"] .cc-pick').forEach((el) => {
+    $$('[data-cat-body="' + id + '"] .cc-pick, [data-cat-body="' + id + '"] .cc-mark').forEach((el) => {
       el.addEventListener("click", () => {
         toggleCourse(el.dataset.pick, earned);
         renderCategories(earned);
@@ -494,7 +496,7 @@
     const en = state.enrolled.size;
     $("#plan-count").textContent = sel.length + "科目";
     $("#plan-credits").textContent = credits + "単位" + (en ? "（履修中" + en + "科目を含めず）" : "");
-    $("#btn-plan").disabled = sel.length === 0;
+    $("#btn-plan").disabled = sel.length === 0 && state.enrolled.size === 0;
     $("#planbar").classList.toggle("is-warn", total > 42);
   }
 
@@ -540,28 +542,45 @@
         "</div>"
       : '<div class="plan-groups is-ok"><p class="plan-groups-title">選択必修の科目群はすべて充足しています</p></div>';
 
+    const enList = Array.from(state.enrolled).map(byCode).filter(Boolean);
     $("#modal-title").textContent = "履修計画（案）";
     $("#modal-body").innerHTML =
       '<div class="plan-summary ' + (over ? "is-over" : "") + '">' +
-      "<div><span>選必・選択</span><strong>" + sel.length + "科目</strong></div>" +
+      "<div><span>選必・選択（予定）</span><strong>" + sel.length + "科目</strong></div>" +
       "<div><span>合計単位数</span><strong>" + credits + "単位</strong></div>" +
       (enCredits ? "<div><span>履修中</span><strong>" + state.enrolled.size + "科目・" + enCredits + "単位</strong></div>" : "") +
       "</div>" +
       (over ? '<p class="plan-warn">履修中と選必・選択の合計が42単位を超えています（CAP制）。</p>' : "") +
-      '<ul class="plan-list">' +
-      sel
-        .map(
-          (c) =>
-            "<li><div>" +
-            '<p class="plan-name">' + c.name + "</p>" +
-            '<p class="plan-meta">' + CAT[c.category].name + " ・ " + c.credits + "単位 ・ " + c.year + "年" + c.term + "</p>" +
-            "</div>" +
-            '<button class="rm-btn" data-rm="' + c.code + '" aria-label="削除">×</button></li>'
-        )
-        .join("") +
-      "</ul>" +
+      (sel.length
+        ? '<ul class="plan-list">' +
+          sel
+            .map(
+              (c) =>
+                "<li><div>" +
+                '<p class="plan-name">' + c.name + "</p>" +
+                '<p class="plan-meta">' + CAT[c.category].name + " ・ " + c.credits + "単位 ・ " + c.year + "年" + c.term + "</p>" +
+                "</div>" +
+                '<button class="rm-btn" data-rm="' + c.code + '" aria-label="削除">×</button></li>'
+            )
+            .join("") +
+          "</ul>"
+        : '<p class="empty">選必・選択の予定はまだありません。科目の「＋」で計画に追加できます。</p>') +
+      (enList.length
+        ? '<p class="plan-sub">履修中（登録済み）</p><ul class="plan-list">' +
+          enList
+            .map(
+              (c) =>
+                "<li><div>" +
+                '<p class="plan-name">' + c.name + "</p>" +
+                '<p class="plan-meta">' + CAT[c.category].name + " ・ " + c.credits + "単位 ・ " + c.year + "年" + c.term + "</p>" +
+                "</div>" +
+                '<span class="req-state is-en">履修中</span></li>'
+            )
+            .join("") +
+          "</ul>"
+        : "") +
       groupBlock +
-      '<p class="plan-note">必修科目は自動登録されるため、この合計には含まれていません。「履修中にする」を付けた科目は登録済みとして扱い、この計画からは除外しています。この計画をもとに、履修登録期間にUNIPAで登録します。選択必修・選択科目は抽選のため、申込期間（2026年度後期は9/15〜9/18）に忘れず申し込んでください。</p>';
+      '<p class="plan-note">必修科目は自動登録されるため、この合計には含まれていません。「履修中にする」を付けた科目は登録済みとして扱い、この計画からは除外しています（履修中だけでも計画を確認できます）。この計画をもとに、履修登録期間にUNIPAで登録します。選択必修・選択科目は抽選のため、申込期間（2026年度後期は9/15〜9/18）に忘れず申し込んでください。</p>';
 
     $("#modal").hidden = false;
     document.body.classList.add("no-scroll");
@@ -571,7 +590,7 @@
         state.selected.delete(b.dataset.rm);
         renderCategories(computeStats().earned);
         updatePlanBar();
-        if (state.selected.size === 0) closeModal();
+        if (state.selected.size === 0 && state.enrolled.size === 0) closeModal();
         else openPlan();
       });
     });

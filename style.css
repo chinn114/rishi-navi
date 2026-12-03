@@ -760,3 +760,6 @@ button.cat-head .cat-num { margin-left: auto; }
 .req-btn.is-on.req-earn { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
 .req-btn.is-on.req-en { background: #fff7db; border-color: #f2d38a; color: #8a6a12; }
 .cc-row.cc-req { flex-wrap: wrap; }
+
+button.cc-mark { background: none; border: 0; cursor: pointer; padding: 4px 6px; font-family: inherit; }
+.plan-sub { margin: 16px 0 2px; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
