@@ -302,23 +302,32 @@
       (termOrder[a.term] || 9) - (termOrder[b.term] || 9) ||
       a.code.localeCompare(b.code);
 
+    /* PDFを読み込んだときは必修は自動登録（PDFから判定）。それ以外は手動でチェック */
+    const autoReq = isPro() && state.source === "pdf";
     const reqs = DATA.courses.filter((c) => c.category === id && c.required).sort(sortFn);
     const reqHtml = reqs.length
-      ? '<p class="cc-sub">必修（自動登録）</p>' +
+      ? '<p class="cc-sub">' + (autoReq ? "必修（PDFから自動登録）" : "必修（取得したものにチェック）") + "</p>" +
         reqs
           .map((c) => {
             const done = taken.has(c.code);
             const en = state.enrolled.has(c.code);
+            const right = autoReq
+              ? done
+                ? '<span class="req-state is-ok">✓ 修得済み</span>'
+                : en
+                  ? '<span class="req-state is-en">履修中</span>'
+                  : '<span class="req-state">未修得</span>'
+              : '<div class="req-btns">' +
+                '<button class="req-btn req-earn' + (done ? " is-on" : "") + '" type="button" data-earned2="' + c.code + '">取得済み</button>' +
+                '<button class="req-btn req-en' + (en ? " is-on" : "") + '" type="button" data-enroll3="' + c.code + '">履修中</button>' +
+                "</div>";
             return (
               '<div class="cc-row cc-req' + (done ? " is-done" : "") + (en ? " is-enrolled" : "") + '">' +
               '<div class="cc-main">' +
               '<span class="cc-name">' + c.name + "</span>" +
               '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
               "</div>" +
-              '<div class="req-btns">' +
-              '<button class="req-btn req-earn' + (done ? " is-on" : "") + '" type="button" data-earned2="' + c.code + '">取得済み</button>' +
-              '<button class="req-btn req-en' + (en ? " is-on" : "") + '" type="button" data-enroll3="' + c.code + '">履修中</button>' +
-              "</div>" +
+              right +
               "</div>"
             );
           })
