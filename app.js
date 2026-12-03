@@ -700,6 +700,23 @@
           "</ul>"
         : "") +
       groupBlock +
+      (function () {
+        const reqTotal = Object.keys(CAT).reduce((s, k) => s + CAT[k].required, 0);
+        const earnedTotal = computeStats().total;
+        const planTotal = earnedTotal + enCredits + credits;
+        const leftTotal = Math.max(0, reqTotal - planTotal);
+        return (
+          '<div class="plan-total">' +
+          '<p class="plan-total-title">卒業までの残り単位</p>' +
+          '<div class="pt-row"><span>卒業要件</span><strong>' + reqTotal + "単位</strong></div>" +
+          '<div class="pt-row"><span>修得済み</span><strong>' + earnedTotal + "単位</strong></div>" +
+          (enCredits ? '<div class="pt-row"><span>履修中</span><strong>＋' + enCredits + "単位</strong></div>" : "") +
+          (credits ? '<div class="pt-row"><span>この計画</span><strong>＋' + credits + "単位</strong></div>" : "") +
+          '<div class="pt-row is-left"><span>卒業まであと</span><strong>' + leftTotal + "単位</strong></div>" +
+          '<p class="pt-meta">修得済み ' + earnedTotal + " ＋ 履修中 " + enCredits + " ＋ 計画 " + credits + " ＝ " + planTotal + " / " + reqTotal + "単位</p>" +
+          "</div>"
+        );
+      })() +
       '<p class="plan-note">必修科目は自動登録されるため、この合計には含まれていません。「履修中にする」を付けた科目は登録済みとして扱い、この計画からは除外しています（履修中だけでも計画を確認できます）。この計画をもとに、履修登録期間にUNIPAで登録します。選択必修・選択科目は抽選のため、申込期間（2026年度後期は9/15〜9/18）に忘れず申し込んでください。</p>';
 
     $("#modal").hidden = false;

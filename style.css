@@ -773,3 +773,10 @@ button.group-head { width: 100%; background: none; border: 0; padding: 0; margin
 
 .g-over { display: block; margin-top: 2px; font-size: 10px; color: #8a6a12; }
 .plan-over { margin: 6px 0 0; font-size: 10.5px; color: #8a6a12; }
+.plan-total { margin-top: 14px; padding: 12px 14px; background: #eef3ff; border-radius: 14px; }
+.plan-total-title { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #1d4ed8; }
+.pt-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 3px 0; color: #3b4a63; }
+.pt-row strong { font-size: 13px; color: #0f172a; }
+.pt-row.is-left { margin-top: 6px; padding-top: 8px; border-top: 1px dashed #c3d3f5; color: #1d4ed8; }
+.pt-row.is-left strong { font-size: 19px; color: #1d4ed8; }
+.pt-meta { margin: 6px 0 0; font-size: 10px; color: #64748b; }
