@@ -662,7 +662,7 @@ button.cat-head .cat-num { margin-left: auto; }
 }
 .plan-note { margin: 14px 0 4px; font-size: 11px; color: var(--muted); line-height: 1.7; }
 
-/* ===== プラン切替（無料版／会員版） ===== */
+/* ===== プラン切替（無料版／プレミアム版） ===== */
 .plan-switch {
   position: fixed;
   top: calc(10px + env(safe-area-inset-top));

@@ -17,7 +17,7 @@
     source: "sample",
     pdfNote: null,
     pdfEarned: null,
-    /* プラン：無料版は手動入力のみ、会員版はPDF読み取りと科目群判定が使える */
+    /* プラン：無料版は手動入力のみ、プレミアム版はPDF読み取りと科目群判定が使える */
     plan: new URLSearchParams(location.search).get("plan") === "pro" ? "pro" : "free",
     manual: {},
     openCats: new Set(),
@@ -43,7 +43,7 @@
   }
 
   /* ---------------- data ---------------- */
-  /* 会員版の初期状態：0単位から始める（サンプルデータは使わない） */
+  /* プレミアム版の初期状態：0単位から始める（サンプルデータは使わない） */
   function startBlank() {
     state.transcript = [];
     state.source = "blank";
@@ -127,11 +127,11 @@
     return m;
   }
 
-  /* ---------------- plan（無料版／会員版） ---------------- */
+  /* ---------------- plan（無料版／プレミアム版） ---------------- */
   function applyPlanUI() {
     const pro = isPro();
     const sw = $("#plan-switch");
-    sw.textContent = pro ? "会員版" : "無料版";
+    sw.textContent = pro ? "プレミアム版" : "無料版";
     sw.classList.toggle("is-pro", pro);
     document.body && document.body.classList.toggle("is-pro", pro);
     $("#btn-sample").hidden = false;
