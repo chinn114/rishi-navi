@@ -353,41 +353,59 @@
     });
   }
 
-  /* 必修科目の一覧（修得済みかどうかだけ確認） */
+  /* 必修科目の一覧（区分ごと・修得済みかどうかだけ確認） */
   function renderRequired() {
     const wrap = $("#required-list");
     if (!wrap) return;
     const taken = new Set(state.transcript.map((c) => c.code));
-    const catOrder = DATA.categories.map((c) => c.id);
-    const list = DATA.courses
-      .filter((c) => c.required)
-      .sort(
-        (a, b) =>
-          catOrder.indexOf(a.category) - catOrder.indexOf(b.category) ||
-          a.year - b.year ||
-          a.code.localeCompare(b.code)
-      );
-    if (!list.length) {
+    const reqs = DATA.courses.filter((c) => c.required);
+    if (!reqs.length) {
       wrap.innerHTML = '<p class="empty">必修科目のデータがありません</p>';
       return;
     }
-    wrap.innerHTML = list
-      .map((c) => {
-        const done = taken.has(c.code);
-        const en = state.enrolled.has(c.code);
-        const st = done
-          ? '<span class="req-state is-ok">✓ 修得済み</span>'
-          : en
-            ? '<span class="req-state is-en">履修中</span>'
-            : '<span class="req-state">未修得</span>';
-        const cat = CAT[c.category] ? CAT[c.category].name : "";
+    const termOrder = { "前期": 0, "後期": 1, "通年": 2, "集中": 3 };
+    wrap.innerHTML = DATA.categories
+      .map((cat) => {
+        const list = reqs
+          .filter((c) => c.category === cat.id)
+          .sort(
+            (a, b) =>
+              a.year - b.year ||
+              (termOrder[a.term] || 9) - (termOrder[b.term] || 9) ||
+              a.code.localeCompare(b.code)
+          );
+        if (!list.length) return "";
+        const total = list.reduce((s, c) => s + c.credits, 0);
+        const got = list
+          .filter((c) => taken.has(c.code))
+          .reduce((s, c) => s + c.credits, 0);
+        const rows = list
+          .map((c) => {
+            const done = taken.has(c.code);
+            const en = state.enrolled.has(c.code);
+            const st = done
+              ? '<span class="req-state is-ok">✓ 修得済み</span>'
+              : en
+                ? '<span class="req-state is-en">履修中</span>'
+                : '<span class="req-state">未修得</span>';
+            return (
+              '<div class="req-row' + (done ? " is-done" : "") + '">' +
+              '<div class="req-main">' +
+              '<span class="req-name">' + c.name + "</span>" +
+              '<span class="req-meta">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
+              "</div>" +
+              st +
+              "</div>"
+            );
+          })
+          .join("");
         return (
-          '<div class="req-row' + (done ? " is-done" : "") + '">' +
-          '<div class="req-main">' +
-          '<span class="req-name">' + c.name + "</span>" +
-          '<span class="req-meta">' + cat + " ・ " + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
+          '<div class="req-group">' +
+          '<div class="req-group-head">' +
+          '<span class="req-group-name"><i style="background:' + cat.color + '"></i>' + cat.name + "</span>" +
+          '<em class="req-group-num">必修 ' + got + " / " + total + "単位</em>" +
           "</div>" +
-          st +
+          rows +
           "</div>"
         );
       })

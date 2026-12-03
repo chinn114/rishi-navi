@@ -400,6 +400,11 @@ button.cat-head .cat-num { margin-left: auto; }
 .req-state { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fef2f2; color: #b91c1c; white-space: nowrap; }
 .req-state.is-ok { background: #ecfdf5; color: #047857; }
 .req-state.is-en { background: #fff7db; color: #8a6a12; }
+.req-group + .req-group { margin-top: 12px; }
+.req-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0 4px; }
+.req-group-name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.req-group-name i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+.req-group-num { font-style: normal; font-size: 11px; color: var(--brand); font-weight: 700; }
 .cc-name { font-size: 13px; font-weight: 700; }
 .cc-line { font-size: 11px; color: var(--muted); }
 .cc-tag { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
