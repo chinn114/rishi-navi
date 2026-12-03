@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <button id="plan-switch" class="plan-switch" type="button" aria-label="プランを切り替える">無料版</button>
@@ -97,7 +97,10 @@
         <p class="pdf-note" id="pdf-note" hidden></p>
 
         <section class="card">
-          <h3 class="card-title">科目区分ごとの進捗</h3>
+          <div class="card-head">
+            <h3 class="card-title">科目区分ごとの進捗</h3>
+            <span class="badge" id="source-badge">サンプルデータ</span>
+          </div>
           <div id="category-list" class="category-list"></div>
         </section>
 
@@ -110,15 +113,13 @@
           <p class="group-note">科目群ごとに最低単位数が決まっています。1つでも不足すると卒業できません。</p>
         </section>
 
-        <section class="card" id="card-courses" hidden>
+        <section class="card" id="card-required">
           <div class="card-head">
-            <h3 class="card-title">おすすめ科目</h3>
-            <span class="badge" id="source-badge">サンプルデータ</span>
+            <h3 class="card-title">必修科目</h3>
+            <span class="badge">自動登録</span>
           </div>
-          <div id="filter-chips" class="chips"></div>
-          <div id="term-chips" class="chips chips-term"></div>
-          <p class="list-note">※必修科目は自動登録されるため、ここには選択必修・選択科目だけを表示しています。今学期すでに登録した科目は「履修中にする」を押すと、計画から外れてCAPの計算に含まれます。</p>
-          <div id="course-list" class="course-list"></div>
+          <p class="list-note">必修は自動で登録されます。ここでは修得済みかどうかだけ確認できます。</p>
+          <div id="required-list" class="req-list"></div>
         </section>
 
         <section class="card senior-card" id="card-senior">
@@ -152,7 +153,7 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="data.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="data.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

@@ -119,7 +119,6 @@
     $("#pdf-label").hidden = !pro;
     $("#manual-card").hidden = pro;
     $("#card-groups").hidden = false;
-    $("#card-courses").hidden = false;
     $("#planbar").hidden = false;
     $("#plan-note").hidden = pro;
   }
@@ -199,8 +198,7 @@
     applyPlanUI();
     renderAlert();
     renderGroups();
-    renderFilters(earned);
-    renderCourses(earned);
+    renderRequired();
     updatePlanBar();
     if (!isPro()) renderManual();
     renderCategories(earned);
@@ -257,9 +255,10 @@
         const count = DATA.courses.filter(
           (c) => c.category === cat.id && !c.required && !taken.has(c.code)
         ).length;
-        const hint = count
-          ? '<span class="cat-open-hint">' + (open ? "閉じる" : "科目を選ぶ") + "</span>"
-          : "";
+        const hint =
+          count && rem > 0
+            ? '<span class="cat-open-hint">' + (open ? "閉じる" : "科目を選ぶ") + "</span>"
+            : "";
         return (
           '<div class="cat' + (open ? " is-open" : "") + '">' +
           '<button class="cat-head" type="button" data-cat="' + cat.id + '">' +
@@ -293,10 +292,22 @@
     const box = document.querySelector('[data-cat-body="' + id + '"]');
     if (!box) return;
     box.hidden = false;
+    const rem = remainingOf(id, earned);
+    if (rem <= 0) {
+      box.innerHTML = '<p class="empty">この区分は充足済みです</p>';
+      return;
+    }
     const taken = new Set(state.transcript.map((c) => c.code));
+    const takenNames = new Set(state.transcript.map((c) => normalize(c.name)));
     const termOrder = { "前期": 0, "後期": 1, "通年": 2, "集中": 3 };
     const list = DATA.courses
-      .filter((c) => c.category === id && !c.required && !taken.has(c.code))
+      .filter(
+        (c) =>
+          c.category === id &&
+          !c.required &&
+          !taken.has(c.code) &&
+          !takenNames.has(normalize(c.name))
+      )
       .sort(
         (a, b) =>
           a.year - b.year ||
@@ -316,24 +327,71 @@
             ? '<span class="cc-tag">' + c.group + " " + GRP[c.group].name + "</span>"
             : "";
         return (
-          '<button class="cc-row' + (on ? " is-on" : "") + (en ? " is-enrolled" : "") + '" type="button" data-pick="' + c.code + '">' +
-          '<span class="cc-main">' +
+          '<div class="cc-row' + (on ? " is-on" : "") + (en ? " is-enrolled" : "") + '">' +
+          '<button class="cc-pick" type="button" data-pick="' + c.code + '">' +
           '<span class="cc-name">' + c.name + "</span>" +
           '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
           tag +
-          "</span>" +
-          '<span class="cc-mark">' + (en ? "履修中" : on ? "✓" : "＋") + "</span>" +
-          "</button>"
+          "</button>" +
+          '<button class="cc-enroll" type="button" data-enroll2="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>" +
+          '<span class="cc-mark">' + (en ? "—" : on ? "✓" : "＋") + "</span>" +
+          "</div>"
         );
       })
       .join("");
-    $$('[data-cat-body="' + id + '"] .cc-row').forEach((el) => {
+    $$('[data-cat-body="' + id + '"] .cc-pick').forEach((el) => {
       el.addEventListener("click", () => {
-        if (state.enrolled.has(el.dataset.pick)) return;
         toggleCourse(el.dataset.pick, earned);
         renderCategories(earned);
       });
     });
+    $$('[data-cat-body="' + id + '"] .cc-enroll').forEach((el) => {
+      el.addEventListener("click", () => {
+        toggleEnrolled(el.dataset.enroll2, earned);
+        renderCategories(earned);
+      });
+    });
+  }
+
+  /* 必修科目の一覧（修得済みかどうかだけ確認） */
+  function renderRequired() {
+    const wrap = $("#required-list");
+    if (!wrap) return;
+    const taken = new Set(state.transcript.map((c) => c.code));
+    const catOrder = DATA.categories.map((c) => c.id);
+    const list = DATA.courses
+      .filter((c) => c.required)
+      .sort(
+        (a, b) =>
+          catOrder.indexOf(a.category) - catOrder.indexOf(b.category) ||
+          a.year - b.year ||
+          a.code.localeCompare(b.code)
+      );
+    if (!list.length) {
+      wrap.innerHTML = '<p class="empty">必修科目のデータがありません</p>';
+      return;
+    }
+    wrap.innerHTML = list
+      .map((c) => {
+        const done = taken.has(c.code);
+        const en = state.enrolled.has(c.code);
+        const st = done
+          ? '<span class="req-state is-ok">✓ 修得済み</span>'
+          : en
+            ? '<span class="req-state is-en">履修中</span>'
+            : '<span class="req-state">未修得</span>';
+        const cat = CAT[c.category] ? CAT[c.category].name : "";
+        return (
+          '<div class="req-row' + (done ? " is-done" : "") + '">' +
+          '<div class="req-main">' +
+          '<span class="req-name">' + c.name + "</span>" +
+          '<span class="req-meta">' + cat + " ・ " + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
+          "</div>" +
+          st +
+          "</div>"
+        );
+      })
+      .join("");
   }
 
   function renderGroups() {
@@ -377,132 +435,11 @@
     });
   }
 
-  function renderFilters(earned) {
-    const taken = new Set(state.transcript.map((c) => c.code));
-    const hasSelectable = (catId) =>
-      DATA.courses.some((c) => !c.required && !taken.has(c.code) && c.category === catId);
-    const chips = [{ id: "all", name: "すべて" }].concat(
-      DATA.categories
-        .filter((c) => remainingOf(c.id, earned) > 0 && hasSelectable(c.id))
-        .map((c) => ({ id: c.id, name: c.name }))
-    );
-    $("#filter-chips").innerHTML = chips
-      .map(
-        (c) =>
-          '<button class="chip ' + (state.filter === c.id ? "is-on" : "") + '" data-filter="' + c.id + '">' + c.name + "</button>"
-      )
-      .join("");
-    $$("#filter-chips .chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.filter = btn.dataset.filter;
-        renderFilters(earned);
-        renderCourses(earned);
-      });
-    });
-
-    // 学年・学期の絞り込み
-    const termOrder = { "前期": 0, "後期": 1, "通年": 2, "集中": 3 };
-    const seen = {};
-    const terms = [];
-    DATA.courses.forEach((c) => {
-      if (c.required || taken.has(c.code)) return;
-      const key = c.year + "|" + c.term;
-      if (seen[key]) return;
-      seen[key] = true;
-      terms.push({ id: key, year: c.year, term: c.term });
-    });
-    terms.sort((a, b) => a.year - b.year || (termOrder[a.term] || 9) - (termOrder[b.term] || 9));
-    if (state.term !== "all" && !terms.some((t) => t.id === state.term)) state.term = "all";
-    const termChips = [{ id: "all", label: "すべての学年" }].concat(
-      terms.map((t) => ({ id: t.id, label: t.year + "年" + t.term }))
-    );
-    $("#term-chips").innerHTML = termChips
-      .map(
-        (t) =>
-          '<button class="chip chip-term ' + (state.term === t.id ? "is-on" : "") + '" data-term="' + t.id + '">' + t.label + "</button>"
-      )
-      .join("");
-    $$("#term-chips .chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.term = btn.dataset.term;
-        renderFilters(earned);
-        renderCourses(earned);
-      });
-    });
-  }
-
-  function renderCourses(earned) {
-    const taken = new Set(state.transcript.map((c) => c.code));
-    // 必修は自動登録されるため、自分で選ぶ科目（選必・選択）だけを表示する
-    let list = DATA.courses.filter((c) => !taken.has(c.code) && !c.required);
-
-    if (state.filter !== "all") list = list.filter((c) => c.category === state.filter);
-    if (state.term !== "all") {
-      const parts = state.term.split("|");
-      list = list.filter((c) => String(c.year) === parts[0] && c.term === parts[1]);
-    }
-
-    const termOrder = { "前期": 0, "後期": 1, "通年": 2, "集中": 3 };
-    list.sort((a, b) => {
-      if (!!b.group !== !!a.group) return (b.group ? 1 : 0) - (a.group ? 1 : 0);
-      if (a.year !== b.year) return a.year - b.year;
-      return (termOrder[a.term] || 9) - (termOrder[b.term] || 9) || a.code.localeCompare(b.code);
-    });
-
-    const wrap = $("#course-list");
-    if (!list.length) {
-      wrap.innerHTML = '<p class="empty">該当する科目がありません</p>';
-      return;
-    }
-
-    wrap.innerHTML = list
-      .map((c) => {
-        const on = state.selected.has(c.code);
-        const en = state.enrolled.has(c.code);
-        const rem = remainingOf(c.category, earned);
-        const fillTag =
-          c.required || rem >= c.credits
-            ? '<span class="tag tag-fill">' + CAT[c.category].name + "の不足をカバー</span>"
-            : "";
-        const meta =
-          c.code + " ・ " + c.credits + "単位";
-        return (
-          '<div class="course ' + (on ? "is-on" : "") + (en ? " is-enrolled" : "") + '" data-code="' + c.code + '">' +
-          '<div class="course-main">' +
-          '<div class="course-tags">' +
-          (c.required ? '<span class="tag tag-req">必修</span>' : "") +
-          (en ? '<span class="tag tag-enrolled">履修中</span>' : "") +
-          (c.group && GRP[c.group] ? '<span class="tag tag-group">' + c.group + " " + GRP[c.group].name + "</span>" : "") +
-          '<span class="tag">' + c.year + "年" + c.term + "</span>" +
-          fillTag +
-          "</div>" +
-          '<p class="course-name">' + c.name + "</p>" +
-          '<p class="course-meta">' + meta +
-          '<button class="enroll-link" data-enroll="' + c.code + '">' + (en ? "履修中を解除" : "履修中にする") + "</button>" +
-          "</p>" +
-          "</div>" +
-          '<button class="add-btn ' + (on ? "is-on" : "") + '">' + (on ? "✓" : "＋") + "</button>" +
-          "</div>"
-        );
-      })
-      .join("");
-
-    $$("#course-list .course").forEach((el) => {
-      el.addEventListener("click", () => toggleCourse(el.dataset.code, earned));
-    });
-    $$("#course-list .enroll-link").forEach((el) => {
-      el.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        toggleEnrolled(el.dataset.enroll, earned);
-      });
-    });
-  }
-
   function toggleCourse(code, earned) {
     if (state.enrolled.has(code)) return;
     if (state.selected.has(code)) state.selected.delete(code);
     else state.selected.add(code);
-    renderCourses(earned);
+    renderCategories(earned);
     updatePlanBar();
   }
 
@@ -512,7 +449,7 @@
       state.enrolled.add(code);
       state.selected.delete(code);
     }
-    renderCourses(earned);
+    renderCategories(earned);
     updatePlanBar();
   }
 
@@ -602,7 +539,7 @@
     $$("#modal-body [data-rm]").forEach((b) => {
       b.addEventListener("click", () => {
         state.selected.delete(b.dataset.rm);
-        renderCourses(computeStats().earned);
+        renderCategories(computeStats().earned);
         updatePlanBar();
         if (state.selected.size === 0) closeModal();
         else openPlan();
