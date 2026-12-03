@@ -337,8 +337,26 @@
       : "";
 
     const rem = remainingOf(id, earned);
+
+    /* 必修の「取得済み／履修中」ボタンは、下に選択科目が無くても押せるように毎回バインドする */
+    const bindReq = () => {
+      $$('[data-cat-body="' + id + '"] .req-earn').forEach((el) => {
+        el.addEventListener("click", () => {
+          toggleEarned(el.dataset.earned2);
+          renderDashboard();
+        });
+      });
+      $$('[data-cat-body="' + id + '"] .req-en').forEach((el) => {
+        el.addEventListener("click", () => {
+          toggleEnrolled(el.dataset.enroll3, computeStats().earned);
+          renderDashboard();
+        });
+      });
+    };
+
     if (rem <= 0) {
       box.innerHTML = reqHtml + '<p class="empty">この区分は充足済みです</p>';
+      bindReq();
       return;
     }
     /* 選必（科目群）は下の「選択必修の科目群」から選ぶので、ここでは扱わない */
@@ -356,6 +374,7 @@
       box.innerHTML =
         reqHtml +
         '<p class="empty">この区分に選べる選択科目はありません（選択必修は下の科目群から選べます）</p>';
+      bindReq();
       return;
     }
     box.innerHTML =
@@ -396,18 +415,7 @@
         renderCategories(earned);
       });
     });
-    $$('[data-cat-body="' + id + '"] .req-earn').forEach((el) => {
-      el.addEventListener("click", () => {
-        toggleEarned(el.dataset.earned2);
-        renderDashboard();
-      });
-    });
-    $$('[data-cat-body="' + id + '"] .req-en').forEach((el) => {
-      el.addEventListener("click", () => {
-        toggleEnrolled(el.dataset.enroll3, computeStats().earned);
-        renderDashboard();
-      });
-    });
+    bindReq();
   }
 
   function renderGroups() {
