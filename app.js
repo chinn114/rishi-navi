@@ -61,20 +61,36 @@
       state.transcript.forEach((c) => {
         if (earned[c.category] !== undefined) earned[c.category] += c.credits;
       });
-      const total = Object.keys(earned).reduce((s, k) => s + earned[k], 0);
+      earned.sentaku += sentakuOverflow();
+      const total = state.transcript.reduce((s, c) => s + c.credits, 0) +
+        Object.keys(state.manual).reduce((s, k) => s + (state.manual[k] || 0), 0);
       return { earned, total };
     }
     if (state.pdfEarned) {
       Object.keys(state.pdfEarned.cats).forEach((k) => {
         if (earned[k] !== undefined) earned[k] = state.pdfEarned.cats[k];
       });
+      earned.sentaku += sentakuOverflow();
       return { earned, total: state.pdfEarned.total };
     }
     state.transcript.forEach((c) => {
       if (earned[c.category] !== undefined) earned[c.category] += c.credits;
     });
+    earned.sentaku += sentakuOverflow();
     const total = state.transcript.reduce((s, c) => s + c.credits, 0);
     return { earned, total };
+  }
+
+  /* 選必（▲■□）の超過分は「選択（職業専門）」へ回せる（便覧のルール）。
+     ◆の超過は基礎20の中の選択2に、◎★☆の超過は展開20に枠が無いので総計どまり。 */
+  function sentakuOverflow() {
+    const ge = computeGroupStats();
+    let sum = 0;
+    ["▲", "■", "□"].forEach((id) => {
+      const g = DATA.groups.find((x) => x.id === id);
+      if (g) sum += Math.max(0, (ge[id] || 0) - g.required);
+    });
+    return sum;
   }
 
   function remainingOf(catId, earned) {
@@ -441,6 +457,8 @@
             (e + eg >= g.required ? "（充足見込み）" : "（あと" + (g.required - e - eg) + "単位）") +
             "</span>"
           : "";
+        const ov = ["▲", "■", "□"].indexOf(g.id) >= 0 ? Math.max(0, e - g.required) : 0;
+        const ovNote = ov ? '<span class="g-over">超過' + ov + "単位は選択へ</span>" : "";
         const open = state.openGroups.has(g.id);
         return (
           '<div class="group ' + (rem === 0 ? "is-done" : "") + (open ? " is-open" : "") + '">' +
@@ -451,7 +469,7 @@
           '<span class="group-arrow" aria-hidden="true">' + (open ? "▾" : "▸") + "</span>" +
           "</button>" +
           '<div class="bar bar-sm"><div class="bar-fill" data-w="' + pct + '" style="width:0%;background:' + color + '"></div></div>' +
-          '<div class="group-meta">' + e + " / " + g.required + "単位 ・ " + g.rule + enLine + "</div>" +
+          '<div class="group-meta">' + e + " / " + g.required + "単位 ・ " + g.rule + enLine + ovNote + "</div>" +
           '<div class="group-courses" data-group-body="' + g.id + '" hidden></div>' +
           "</div>"
         );
@@ -614,6 +632,14 @@
       return { g: g, e: e, en: en, se: se, rem: g.required - e - en - se };
     });
     const pending = planGroups.filter((p) => p.e < p.g.required);
+    const planOver = ["▲", "■", "□"].reduce((s, id) => {
+      const p = planGroups.find((x) => x.g.id === id);
+      if (!p) return s;
+      return s + Math.max(0, p.e + p.en + p.se - p.g.required);
+    }, 0);
+    const overNote = planOver
+      ? '<p class="plan-over">超過' + planOver + "単位は選択科目として加算されます。</p>"
+      : "";
     const groupBlock = pending.length
       ? '<div class="plan-groups">' +
         '<p class="plan-groups-title">科目群チェック（この計画を含む）</p>' +
@@ -632,6 +658,7 @@
             );
           })
           .join("") +
+        overNote +
         "</div>"
       : '<div class="plan-groups is-ok"><p class="plan-groups-title">選択必修の科目群はすべて充足しています</p></div>';
 
