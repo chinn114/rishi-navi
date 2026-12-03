@@ -57,7 +57,10 @@
     DATA.categories.forEach((c) => (earned[c.id] = 0));
     if (!isPro()) {
       DATA.categories.forEach((c) => (earned[c.id] = state.manual[c.id] || 0));
-      const total = DATA.categories.reduce((s, c) => s + (state.manual[c.id] || 0), 0);
+      state.transcript.forEach((c) => {
+        if (earned[c.category] !== undefined) earned[c.category] += c.credits;
+      });
+      const total = Object.keys(earned).reduce((s, k) => s + earned[k], 0);
       return { earned, total };
     }
     if (state.pdfEarned) {
@@ -306,18 +309,16 @@
           .map((c) => {
             const done = taken.has(c.code);
             const en = state.enrolled.has(c.code);
-            const st = done
-              ? '<span class="req-state is-ok">✓ 修得済み</span>'
-              : en
-                ? '<span class="req-state is-en">履修中</span>'
-                : '<span class="req-state">未修得</span>';
             return (
-              '<div class="cc-row cc-req' + (done ? " is-done" : "") + '">' +
+              '<div class="cc-row cc-req' + (done ? " is-done" : "") + (en ? " is-enrolled" : "") + '">' +
               '<div class="cc-main">' +
               '<span class="cc-name">' + c.name + "</span>" +
               '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
               "</div>" +
-              st +
+              '<div class="req-btns">' +
+              '<button class="req-btn req-earn' + (done ? " is-on" : "") + '" type="button" data-earned2="' + c.code + '">取得済み</button>' +
+              '<button class="req-btn req-en' + (en ? " is-on" : "") + '" type="button" data-enroll3="' + c.code + '">履修中</button>' +
+              "</div>" +
               "</div>"
             );
           })
@@ -376,6 +377,18 @@
       el.addEventListener("click", () => {
         toggleEnrolled(el.dataset.enroll2, earned);
         renderCategories(earned);
+      });
+    });
+    $$('[data-cat-body="' + id + '"] .req-earn').forEach((el) => {
+      el.addEventListener("click", () => {
+        toggleEarned(el.dataset.earned2);
+        renderDashboard();
+      });
+    });
+    $$('[data-cat-body="' + id + '"] .req-en').forEach((el) => {
+      el.addEventListener("click", () => {
+        toggleEnrolled(el.dataset.enroll3, computeStats().earned);
+        renderDashboard();
       });
     });
   }
@@ -437,6 +450,28 @@
     }
     renderCategories(earned);
     updatePlanBar();
+  }
+
+  /* 必修を「取得済み」にする（PDFが無いときの手動計算用） */
+  function toggleEarned(code) {
+    const i = state.transcript.findIndex((c) => c.code === code);
+    if (i >= 0) {
+      state.transcript.splice(i, 1);
+    } else {
+      const c = byCode(code);
+      if (c) {
+        state.transcript.push({
+          code: c.code,
+          name: c.name,
+          credits: c.credits,
+          category: c.category,
+          group: c.group,
+          required: c.required
+        });
+      }
+      state.enrolled.delete(code);
+      state.selected.delete(code);
+    }
   }
 
   function enrolledCredits() {

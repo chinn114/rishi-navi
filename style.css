@@ -754,3 +754,9 @@ button.cat-head .cat-num { margin-left: auto; }
 .cc-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
 .cc-row.cc-req { background: #f7f8fc; margin-bottom: 4px; }
 .cc-row.cc-req.is-done { opacity: 0.65; }
+
+.req-btns { display: flex; gap: 4px; flex-shrink: 0; }
+.req-btn { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid #d7deec; background: #fff; color: #64748b; cursor: pointer; white-space: nowrap; }
+.req-btn.is-on.req-earn { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.req-btn.is-on.req-en { background: #fff7db; border-color: #f2d38a; color: #8a6a12; }
+.cc-row.cc-req { flex-wrap: wrap; }
