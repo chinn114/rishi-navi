@@ -198,7 +198,6 @@
     applyPlanUI();
     renderAlert();
     renderGroups();
-    renderRequired();
     updatePlanBar();
     if (!isPro()) renderManual();
     renderCategories(earned);
@@ -287,19 +286,49 @@
     state.openCats.forEach((id) => fillCatCourses(id, earned));
   }
 
-  /* 区分の行を開いたときに、その区分で選べる科目を出す */
+  /* 区分の行を開いたときに、必修＋その区分で選べる科目を出す */
   function fillCatCourses(id, earned) {
     const box = document.querySelector('[data-cat-body="' + id + '"]');
     if (!box) return;
     box.hidden = false;
-    const rem = remainingOf(id, earned);
-    if (rem <= 0) {
-      box.innerHTML = '<p class="empty">この区分は充足済みです</p>';
-      return;
-    }
     const taken = new Set(state.transcript.map((c) => c.code));
     const takenNames = new Set(state.transcript.map((c) => normalize(c.name)));
     const termOrder = { "前期": 0, "後期": 1, "通年": 2, "集中": 3 };
+    const sortFn = (a, b) =>
+      a.year - b.year ||
+      (termOrder[a.term] || 9) - (termOrder[b.term] || 9) ||
+      a.code.localeCompare(b.code);
+
+    const reqs = DATA.courses.filter((c) => c.category === id && c.required).sort(sortFn);
+    const reqHtml = reqs.length
+      ? '<p class="cc-sub">必修（自動登録）</p>' +
+        reqs
+          .map((c) => {
+            const done = taken.has(c.code);
+            const en = state.enrolled.has(c.code);
+            const st = done
+              ? '<span class="req-state is-ok">✓ 修得済み</span>'
+              : en
+                ? '<span class="req-state is-en">履修中</span>'
+                : '<span class="req-state">未修得</span>';
+            return (
+              '<div class="cc-row cc-req' + (done ? " is-done" : "") + '">' +
+              '<div class="cc-main">' +
+              '<span class="cc-name">' + c.name + "</span>" +
+              '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
+              "</div>" +
+              st +
+              "</div>"
+            );
+          })
+          .join("")
+      : "";
+
+    const rem = remainingOf(id, earned);
+    if (rem <= 0) {
+      box.innerHTML = reqHtml + '<p class="empty">選択必修・選択は充足済みです</p>';
+      return;
+    }
     const list = DATA.courses
       .filter(
         (c) =>
@@ -308,37 +337,35 @@
           !taken.has(c.code) &&
           !takenNames.has(normalize(c.name))
       )
-      .sort(
-        (a, b) =>
-          a.year - b.year ||
-          (termOrder[a.term] || 9) - (termOrder[b.term] || 9) ||
-          a.code.localeCompare(b.code)
-      );
+      .sort(sortFn);
     if (!list.length) {
-      box.innerHTML = '<p class="empty">選択できる科目がありません（必修は自動登録されます）</p>';
+      box.innerHTML = reqHtml + '<p class="empty">選択できる科目がありません</p>';
       return;
     }
-    box.innerHTML = list
-      .map((c) => {
-        const on = state.selected.has(c.code);
-        const en = state.enrolled.has(c.code);
-        const tag =
-          c.group && GRP[c.group]
-            ? '<span class="cc-tag">' + c.group + " " + GRP[c.group].name + "</span>"
-            : "";
-        return (
-          '<div class="cc-row' + (on ? " is-on" : "") + (en ? " is-enrolled" : "") + '">' +
-          '<button class="cc-pick" type="button" data-pick="' + c.code + '">' +
-          '<span class="cc-name">' + c.name + "</span>" +
-          '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
-          tag +
-          "</button>" +
-          '<button class="cc-enroll" type="button" data-enroll2="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>" +
-          '<span class="cc-mark">' + (en ? "—" : on ? "✓" : "＋") + "</span>" +
-          "</div>"
-        );
-      })
-      .join("");
+    box.innerHTML =
+      reqHtml +
+      (reqs.length ? '<p class="cc-sub">選択必修・選択</p>' : "") +
+      list
+        .map((c) => {
+          const on = state.selected.has(c.code);
+          const en = state.enrolled.has(c.code);
+          const tag =
+            c.group && GRP[c.group]
+              ? '<span class="cc-tag">' + c.group + " " + GRP[c.group].name + "</span>"
+              : "";
+          return (
+            '<div class="cc-row' + (on ? " is-on" : "") + (en ? " is-enrolled" : "") + '">' +
+            '<button class="cc-pick" type="button" data-pick="' + c.code + '">' +
+            '<span class="cc-name">' + c.name + "</span>" +
+            '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
+            tag +
+            "</button>" +
+            '<button class="cc-enroll" type="button" data-enroll2="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>" +
+            '<span class="cc-mark">' + (en ? "—" : on ? "✓" : "＋") + "</span>" +
+            "</div>"
+          );
+        })
+        .join("");
     $$('[data-cat-body="' + id + '"] .cc-pick').forEach((el) => {
       el.addEventListener("click", () => {
         toggleCourse(el.dataset.pick, earned);
@@ -351,65 +378,6 @@
         renderCategories(earned);
       });
     });
-  }
-
-  /* 必修科目の一覧（区分ごと・修得済みかどうかだけ確認） */
-  function renderRequired() {
-    const wrap = $("#required-list");
-    if (!wrap) return;
-    const taken = new Set(state.transcript.map((c) => c.code));
-    const reqs = DATA.courses.filter((c) => c.required);
-    if (!reqs.length) {
-      wrap.innerHTML = '<p class="empty">必修科目のデータがありません</p>';
-      return;
-    }
-    const termOrder = { "前期": 0, "後期": 1, "通年": 2, "集中": 3 };
-    wrap.innerHTML = DATA.categories
-      .map((cat) => {
-        const list = reqs
-          .filter((c) => c.category === cat.id)
-          .sort(
-            (a, b) =>
-              a.year - b.year ||
-              (termOrder[a.term] || 9) - (termOrder[b.term] || 9) ||
-              a.code.localeCompare(b.code)
-          );
-        if (!list.length) return "";
-        const total = list.reduce((s, c) => s + c.credits, 0);
-        const got = list
-          .filter((c) => taken.has(c.code))
-          .reduce((s, c) => s + c.credits, 0);
-        const rows = list
-          .map((c) => {
-            const done = taken.has(c.code);
-            const en = state.enrolled.has(c.code);
-            const st = done
-              ? '<span class="req-state is-ok">✓ 修得済み</span>'
-              : en
-                ? '<span class="req-state is-en">履修中</span>'
-                : '<span class="req-state">未修得</span>';
-            return (
-              '<div class="req-row' + (done ? " is-done" : "") + '">' +
-              '<div class="req-main">' +
-              '<span class="req-name">' + c.name + "</span>" +
-              '<span class="req-meta">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
-              "</div>" +
-              st +
-              "</div>"
-            );
-          })
-          .join("");
-        return (
-          '<div class="req-group">' +
-          '<div class="req-group-head">' +
-          '<span class="req-group-name"><i style="background:' + cat.color + '"></i>' + cat.name + "</span>" +
-          '<em class="req-group-num">必修 ' + got + " / " + total + "単位</em>" +
-          "</div>" +
-          rows +
-          "</div>"
-        );
-      })
-      .join("");
   }
 
   function renderGroups() {

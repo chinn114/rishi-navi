@@ -748,3 +748,9 @@ button.cat-head .cat-num { margin-left: auto; }
   border-color: var(--brand);
   box-shadow: 0 0 0 3px var(--brand-soft);
 }
+
+.cc-sub { margin: 10px 0 4px; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+.cc-sub:first-child { margin-top: 2px; }
+.cc-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.cc-row.cc-req { background: #f7f8fc; margin-bottom: 4px; }
+.cc-row.cc-req.is-done { opacity: 0.65; }
