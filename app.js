@@ -740,6 +740,7 @@
   function normalize(s) {
     return toFullKana(s)
       .replace(/[※\s　]/g, "")
+      .replace(/[・･·]/g, "")
       .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
       .toLowerCase();
   }
