@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ja">
 <head>
   <meta charset="utf-8" />
@@ -7,49 +7,49 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="履修ナビ" />
-  <meta name="description" content="成績PDFから卒業要件の過不足を可視化し、履修計画を提案するプロトタイプ。" />
-  <title>履修ナビ｜成績PDFから履修計画を</title>
+  <meta name="apple-mobile-web-app-title" content="螻･菫ｮ繝翫ン" />
+  <meta name="description" content="謌千ｸｾPDF縺九ｉ蜊呈･ｭ隕∽ｻｶ縺ｮ驕惹ｸ崎ｶｳ繧貞庄隕門喧縺励∝ｱ･菫ｮ險育判繧呈署譯医☆繧九・繝ｭ繝医ち繧､繝励・ />
+  <title>螻･菫ｮ繝翫ン・懈・邵ｾPDF縺九ｉ螻･菫ｮ險育判繧・/title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
-  <button id="plan-switch" class="plan-switch" type="button" aria-label="プランを切り替える">無料版</button>
+  <button id="plan-switch" class="plan-switch" type="button" aria-label="繝励Λ繝ｳ繧貞・繧頑崛縺医ｋ">辟｡譁咏沿</button>
   <div class="app">
 
     <!-- ============ Landing ============ -->
     <section id="screen-landing" class="screen is-active">
       <div class="hero">
         <div class="brand">
-          <div class="brand-mark">単</div>
+          <div class="brand-mark">蜊・/div>
           <div class="brand-text">
-            <strong>履修ナビ</strong>
+            <strong>螻･菫ｮ繝翫ン</strong>
             <span>PROTOTYPE</span>
           </div>
         </div>
-        <h1>成績PDFから、<br />あなたの履修計画を。</h1>
-        <p class="lead">卒業までの単位の過不足を3秒で可視化。必修の取り漏れも防ぎます。</p>
+        <h1>謌千ｸｾPDF縺九ｉ縲・br />縺ゅ↑縺溘・螻･菫ｮ險育判繧偵・/h1>
+        <p class="lead">蜊呈･ｭ縺ｾ縺ｧ縺ｮ蜊倅ｽ阪・驕惹ｸ崎ｶｳ繧・遘偵〒蜿ｯ隕門喧縲ょｿ・ｿｮ縺ｮ蜿悶ｊ貍上ｌ繧る亟縺弱∪縺吶・/p>
       </div>
 
       <div class="landing-body">
         <ul class="points">
-          <li><span class="pt-ico">✓</span>卒業要件に対する過不足がひと目でわかる</li>
-          <li><span class="pt-ico">✓</span>必修の未修得を自動で検出</li>
-          <li><span class="pt-ico">✓</span>選択必修の科目群（◆▲■□◎★☆）の不足も判定</li>
-          <li><span class="pt-ico">✓</span>修得済みの科目は選択肢から自動で除外</li>
-          <li><span class="pt-ico">✓</span>PDFは端末内で処理。外部に送信しません</li>
+          <li><span class="pt-ico">笨・/span>蜊呈･ｭ隕∽ｻｶ縺ｫ蟇ｾ縺吶ｋ驕惹ｸ崎ｶｳ縺後・縺ｨ逶ｮ縺ｧ繧上°繧・/li>
+          <li><span class="pt-ico">笨・/span>蠢・ｿｮ縺ｮ譛ｪ菫ｮ蠕励ｒ閾ｪ蜍輔〒讀懷・</li>
+          <li><span class="pt-ico">笨・/span>驕ｸ謚槫ｿ・ｿｮ縺ｮ遘醍岼鄒､・遺螺笆ｲ笆笆｡笳寂・笘・ｼ峨・荳崎ｶｳ繧ょ愛螳・/li>
+          <li><span class="pt-ico">笨・/span>菫ｮ蠕玲ｸ医∩縺ｮ遘醍岼縺ｯ驕ｸ謚櫁い縺九ｉ閾ｪ蜍輔〒髯､螟・/li>
+          <li><span class="pt-ico">笨・/span>PDF縺ｯ遶ｯ譛ｫ蜀・〒蜃ｦ逅・ょ､夜Κ縺ｫ騾∽ｿ｡縺励∪縺帙ｓ</li>
         </ul>
 
-        <button id="btn-sample" class="btn btn-primary" hidden>0単位から試す</button>
-        <button id="btn-manual" class="btn btn-primary" hidden>手動で単位を入力</button>
-        <label id="pdf-label" class="btn btn-ghost" for="pdf-input" hidden>成績PDFを読み込む</label>
+        <button id="btn-sample" class="btn btn-primary" hidden>0蜊倅ｽ阪°繧芽ｩｦ縺・/button>
+        <button id="btn-manual" class="btn btn-primary" hidden>謇句虚縺ｧ蜊倅ｽ阪ｒ蜈･蜉・/button>
+        <label id="pdf-label" class="btn btn-ghost" for="pdf-input" hidden>謌千ｸｾPDF繧定ｪｭ縺ｿ霎ｼ繧</label>
         <input id="pdf-input" type="file" accept="application/pdf" hidden />
 
-        <p class="plan-hint" id="plan-note" hidden>無料版は手動入力のみです。会員版に切り替えると、成績PDFの自動読み取りと科目群の判定が使えます。</p>
+        <p class="plan-hint" id="plan-note" hidden>辟｡譁咏沿縺ｯ謌千ｸｾPDF縺ｮ閾ｪ蜍戊ｪｭ縺ｿ蜿悶ｊ縺御ｽｿ縺医∪縺帙ｓ縲らｧ醍岼繧帝∈縺ｶ縺九∝腰菴阪ｒ逶ｴ謗･蜈･蜉帙＠縺ｦ螻･菫ｮ險育判繧堤ｫ九※繧峨ｌ縺ｾ縺吶・/p>
 
-        <p class="install-hint">iPhone：共有 →「ホーム画面に追加」／ Android：メニュー →「アプリをインストール」</p>
+        <p class="install-hint">iPhone・壼・譛・竊偵後・繝ｼ繝逕ｻ髱｢縺ｫ霑ｽ蜉縲搾ｼ・Android・壹Γ繝九Η繝ｼ 竊偵後い繝励Μ繧偵う繝ｳ繧ｹ繝医・繝ｫ縲・/p>
       </div>
     </section>
 
@@ -57,7 +57,7 @@
     <section id="screen-loading" class="screen">
       <div class="loader">
         <div class="spinner"></div>
-        <p id="loading-text">成績データを読み込んでいます…</p>
+        <p id="loading-text">謌千ｸｾ繝・・繧ｿ繧定ｪｭ縺ｿ霎ｼ繧薙〒縺・∪縺吮ｦ</p>
       </div>
     </section>
 
@@ -65,31 +65,31 @@
     <section id="screen-dashboard" class="screen">
       <header class="topbar">
         <div>
-          <h2 class="topbar-title">履修ダッシュボード</h2>
+          <h2 class="topbar-title">螻･菫ｮ繝繝・す繝･繝懊・繝・/h2>
         </div>
-        <button id="btn-reset" class="icon-btn" aria-label="最初に戻る">↺</button>
+        <button id="btn-reset" class="icon-btn" aria-label="譛蛻昴↓謌ｻ繧・>竊ｺ</button>
       </header>
 
       <main class="content">
         <section class="card total-card">
           <div class="total-head">
-            <span>卒業要件</span>
+            <span>蜊呈･ｭ隕∽ｻｶ</span>
             <span id="total-pct" class="total-pct">0%</span>
           </div>
           <div class="total-num">
             <strong id="total-earned">0</strong>
-            <span>/ <span id="total-required">124</span> 単位</span>
+            <span>/ <span id="total-required">124</span> 蜊倅ｽ・/span>
           </div>
           <div class="bar bar-lg"><div id="total-bar" class="bar-fill"></div></div>
-          <p class="total-note" id="total-note">卒業まであと0単位</p>
+          <p class="total-note" id="total-note">蜊呈･ｭ縺ｾ縺ｧ縺ゅ→0蜊倅ｽ・/p>
         </section>
 
         <section class="card" id="manual-card" hidden>
           <div class="card-head">
-            <h3 class="card-title">手動で単位を入力</h3>
-            <span class="badge">無料版</span>
+            <h3 class="card-title">謇句虚縺ｧ蜊倅ｽ阪ｒ蜈･蜉・/h3>
+            <span class="badge">辟｡譁咏沿</span>
           </div>
-          <p class="list-note">各区分の修得単位数を入力してください。入力すると過不足が再計算されます。</p>
+          <p class="list-note">蜷・玄蛻・・菫ｮ蠕怜腰菴肴焚繧貞・蜉帙＠縺ｦ縺上□縺輔＞縲ょ・蜉帙☆繧九→驕惹ｸ崎ｶｳ縺悟・險育ｮ励＆繧後∪縺吶・/p>
           <div id="manual-fields" class="manual-fields"></div>
         </section>
 
@@ -97,42 +97,42 @@
         <p class="pdf-note" id="pdf-note" hidden></p>
 
         <section class="card">
-          <h3 class="card-title">科目区分ごとの進捗</h3>
+          <h3 class="card-title">遘醍岼蛹ｺ蛻・＃縺ｨ縺ｮ騾ｲ謐・/h3>
           <div id="category-list" class="category-list"></div>
         </section>
 
         <section class="card" id="card-groups" hidden>
           <div class="card-head">
-            <h3 class="card-title">選択必修の科目群</h3>
-            <span class="badge">学生便覧の記号</span>
+            <h3 class="card-title">驕ｸ謚槫ｿ・ｿｮ縺ｮ遘醍岼鄒､</h3>
+            <span class="badge">蟄ｦ逕滉ｾｿ隕ｧ縺ｮ險伜捷</span>
           </div>
           <div id="group-list" class="group-list"></div>
-          <p class="group-note">科目群ごとに最低単位数が決まっています。1つでも不足すると卒業できません。</p>
+          <p class="group-note">遘醍岼鄒､縺斐→縺ｫ譛菴主腰菴肴焚縺梧ｱｺ縺ｾ縺｣縺ｦ縺・∪縺吶・縺､縺ｧ繧ゆｸ崎ｶｳ縺吶ｋ縺ｨ蜊呈･ｭ縺ｧ縺阪∪縺帙ｓ縲・/p>
         </section>
 
         <section class="card" id="card-courses" hidden>
           <div class="card-head">
-            <h3 class="card-title">おすすめ科目</h3>
-            <span class="badge" id="source-badge">サンプルデータ</span>
+            <h3 class="card-title">縺翫☆縺吶ａ遘醍岼</h3>
+            <span class="badge" id="source-badge">繧ｵ繝ｳ繝励Ν繝・・繧ｿ</span>
           </div>
           <div id="filter-chips" class="chips"></div>
           <div id="term-chips" class="chips chips-term"></div>
-          <p class="list-note">※必修科目は自動登録されるため、ここには選択必修・選択科目だけを表示しています。今学期すでに登録した科目は「履修中にする」を押すと、計画から外れてCAPの計算に含まれます。</p>
+          <p class="list-note">窶ｻ蠢・ｿｮ遘醍岼縺ｯ閾ｪ蜍慕匳骭ｲ縺輔ｌ繧九◆繧√√％縺薙↓縺ｯ驕ｸ謚槫ｿ・ｿｮ繝ｻ驕ｸ謚樒ｧ醍岼縺縺代ｒ陦ｨ遉ｺ縺励※縺・∪縺吶ゆｻ雁ｭｦ譛溘☆縺ｧ縺ｫ逋ｻ骭ｲ縺励◆遘醍岼縺ｯ縲悟ｱ･菫ｮ荳ｭ縺ｫ縺吶ｋ縲阪ｒ謚ｼ縺吶→縲∬ｨ育判縺九ｉ螟悶ｌ縺ｦCAP縺ｮ險育ｮ励↓蜷ｫ縺ｾ繧後∪縺吶・/p>
           <div id="course-list" class="course-list"></div>
         </section>
 
         <section class="card senior-card" id="card-senior">
-          <h3 class="card-title">先輩の履修例</h3>
-          <p>「3年前期は専門必修を固めると、4年次に余裕が生まれます。教養は1・2年で取り切るのがおすすめ。」<span class="senior-name">— 4年生・Aさん</span></p>
+          <h3 class="card-title">蜈郁ｼｩ縺ｮ螻･菫ｮ萓・/h3>
+          <p>縲・蟷ｴ蜑肴悄縺ｯ蟆る摩蠢・ｿｮ繧貞崋繧√ｋ縺ｨ縲・蟷ｴ谺｡縺ｫ菴呵｣輔′逕溘∪繧後∪縺吶よ蕗鬢翫・1繝ｻ2蟷ｴ縺ｧ蜿悶ｊ蛻・ｋ縺ｮ縺後♀縺吶☆繧√ゅ・span class="senior-name">窶・4蟷ｴ逕溘・A縺輔ｓ</span></p>
         </section>
       </main>
 
       <div class="planbar" id="planbar" hidden>
         <div class="planbar-info">
-          <span id="plan-count">0科目</span>
-          <strong id="plan-credits">0単位</strong>
+          <span id="plan-count">0遘醍岼</span>
+          <strong id="plan-credits">0蜊倅ｽ・/strong>
         </div>
-        <button id="btn-plan" class="btn btn-primary btn-sm" disabled>履修計画を見る</button>
+        <button id="btn-plan" class="btn btn-primary btn-sm" disabled>螻･菫ｮ險育判繧定ｦ九ｋ</button>
       </div>
     </section>
   </div>
@@ -141,18 +141,18 @@
   <div id="modal" class="modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-head">
-        <h3 id="modal-title">履修計画</h3>
-        <button id="modal-close" class="icon-btn" aria-label="閉じる">×</button>
+        <h3 id="modal-title">螻･菫ｮ險育判</h3>
+        <button id="modal-close" class="icon-btn" aria-label="髢峨§繧・>ﾃ・/button>
       </div>
       <div id="modal-body" class="modal-body"></div>
       <div class="modal-foot">
-        <button id="modal-ok" class="btn btn-primary">閉じる</button>
+        <button id="modal-ok" class="btn btn-primary">髢峨§繧・/button>
       </div>
     </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="data.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="data.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

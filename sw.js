@@ -1,8 +1,7 @@
-/* 履修ナビ service worker
-   - 同一オリジンのファイルは network-first（更新が即反映）
-   - オフライン時はキャッシュから返す
+﻿/* 螻･菫ｮ繝翫ン service worker
+   - 蜷御ｸ繧ｪ繝ｪ繧ｸ繝ｳ縺ｮ繝輔ぃ繧､繝ｫ縺ｯ network-first・域峩譁ｰ縺悟叉蜿肴丐・・   - 繧ｪ繝輔Λ繧､繝ｳ譎ゅ・繧ｭ繝｣繝・す繝･縺九ｉ霑斐☆
 */
-const CACHE = "rishi-navi-v5";
+const CACHE = "rishi-navi-v6";
 const ASSETS = [
   "./",
   "./index.html",

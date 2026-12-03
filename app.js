@@ -113,13 +113,13 @@
     sw.textContent = pro ? "会員版" : "無料版";
     sw.classList.toggle("is-pro", pro);
     document.body && document.body.classList.toggle("is-pro", pro);
-    $("#btn-sample").hidden = !pro;
+    $("#btn-sample").hidden = false;
     $("#btn-manual").hidden = pro;
     $("#pdf-label").hidden = !pro;
     $("#manual-card").hidden = pro;
-    $("#card-groups").hidden = !pro;
-    $("#card-courses").hidden = !pro;
-    $("#planbar").hidden = !pro;
+    $("#card-groups").hidden = false;
+    $("#card-courses").hidden = false;
+    $("#planbar").hidden = false;
     $("#plan-note").hidden = pro;
   }
 
@@ -180,7 +180,9 @@
     $("#total-note").textContent =
       total >= required ? "卒業要件を満たしています" : "卒業まであと" + (required - total) + "単位";
     $("#source-badge").textContent = !isPro()
-      ? "手動入力"
+      ? state.source === "manual"
+        ? "手動入力"
+        : "0単位から"
       : state.source === "pdf"
         ? "PDFから" + state.transcript.length + "科目" + (state.pdfEarned ? "・" + state.pdfEarned.total + "単位" : "")
         : "未読み込み";
@@ -194,16 +196,12 @@
     requestAnimationFrame(() => requestAnimationFrame(() => (bar.style.width = pct + "%")));
 
     applyPlanUI();
-    if (isPro()) {
-      renderAlert();
-      renderGroups();
-      renderFilters(earned);
-      renderCourses(earned);
-      updatePlanBar();
-    } else {
-      $("#alert-box").hidden = true;
-      renderManual();
-    }
+    renderAlert();
+    renderGroups();
+    renderFilters(earned);
+    renderCourses(earned);
+    updatePlanBar();
+    if (!isPro()) renderManual();
     renderCategories(earned);
   }
 
