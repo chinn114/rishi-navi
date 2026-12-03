@@ -19,7 +19,8 @@
     pdfEarned: null,
     /* プラン：無料版は手動入力のみ、会員版はPDF読み取りと科目群判定が使える */
     plan: new URLSearchParams(location.search).get("plan") === "pro" ? "pro" : "free",
-    manual: {}
+    manual: {},
+    openCats: new Set()
   };
 
   const isPro = () => state.plan === "pro";
@@ -245,26 +246,93 @@
 
   function renderCategories(earned) {
     const wrap = $("#category-list");
+    const taken = new Set(state.transcript.map((c) => c.code));
     wrap.innerHTML = DATA.categories
       .map((cat) => {
         const e = earned[cat.id] || 0;
         const pct = Math.min(100, (e / cat.required) * 100);
         const rem = Math.max(0, cat.required - e);
         const done = rem === 0;
+        const open = state.openCats.has(cat.id);
+        const count = DATA.courses.filter(
+          (c) => c.category === cat.id && !c.required && !taken.has(c.code)
+        ).length;
+        const hint = count
+          ? '<span class="cat-open-hint">' + (open ? "閉じる" : "科目を選ぶ") + "</span>"
+          : "";
         return (
-          '<div class="cat">' +
-          '<div class="cat-head">' +
+          '<div class="cat' + (open ? " is-open" : "") + '">' +
+          '<button class="cat-head" type="button" data-cat="' + cat.id + '">' +
           '<span class="cat-name"><i style="background:' + cat.color + '"></i>' + cat.name + "</span>" +
           '<span class="cat-num"><b>' + e + "</b> / " + cat.required + "</span>" +
-          "</div>" +
+          '<span class="cat-arrow" aria-hidden="true">▾</span>' +
+          "</button>" +
           '<div class="bar"><div class="bar-fill" data-w="' + pct + '" style="width:0%;background:' + cat.color + '"></div></div>' +
-          '<div class="cat-foot ' + (done ? "is-done" : "") + '">' + (done ? "充足済み" : "あと" + rem + "単位") + "</div>" +
+          '<div class="cat-foot ' + (done ? "is-done" : "") + '">' + (done ? "充足済み" : "あと" + rem + "単位") + hint + "</div>" +
+          '<div class="cat-courses" data-cat-body="' + cat.id + '" hidden></div>' +
           "</div>"
         );
       })
       .join("");
     requestAnimationFrame(() => {
       $$("#category-list .bar-fill").forEach((el) => (el.style.width = el.dataset.w + "%"));
+    });
+    $$("#category-list .cat-head").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.cat;
+        if (state.openCats.has(id)) state.openCats.delete(id);
+        else state.openCats.add(id);
+        renderCategories(earned);
+      });
+    });
+    state.openCats.forEach((id) => fillCatCourses(id, earned));
+  }
+
+  /* 区分の行を開いたときに、その区分で選べる科目を出す */
+  function fillCatCourses(id, earned) {
+    const box = document.querySelector('[data-cat-body="' + id + '"]');
+    if (!box) return;
+    box.hidden = false;
+    const taken = new Set(state.transcript.map((c) => c.code));
+    const termOrder = { "前期": 0, "後期": 1, "通年": 2, "集中": 3 };
+    const list = DATA.courses
+      .filter((c) => c.category === id && !c.required && !taken.has(c.code))
+      .sort(
+        (a, b) =>
+          a.year - b.year ||
+          (termOrder[a.term] || 9) - (termOrder[b.term] || 9) ||
+          a.code.localeCompare(b.code)
+      );
+    if (!list.length) {
+      box.innerHTML = '<p class="empty">選択できる科目がありません（必修は自動登録されます）</p>';
+      return;
+    }
+    box.innerHTML = list
+      .map((c) => {
+        const on = state.selected.has(c.code);
+        const en = state.enrolled.has(c.code);
+        const tag =
+          c.group && GRP[c.group]
+            ? '<span class="cc-tag">' + c.group + " " + GRP[c.group].name + "</span>"
+            : "";
+        return (
+          '<button class="cc-row' + (on ? " is-on" : "") + (en ? " is-enrolled" : "") + '" type="button" data-pick="' + c.code + '">' +
+          '<span class="cc-main">' +
+          '<span class="cc-name">' + c.name + "</span>" +
+          '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
+          tag +
+          "</span>" +
+          '<span class="cc-mark">' + (en ? "履修中" : on ? "✓" : "＋") + "</span>" +
+          "</button>"
+        );
+      })
+      .join("");
+    $$('[data-cat-body="' + id + '"] .cc-row').forEach((el) => {
+      el.addEventListener("click", () => {
+        if (state.enrolled.has(el.dataset.pick)) return;
+        toggleCourse(el.dataset.pick, earned);
+        renderCategories(earned);
+      });
     });
   }
 
