@@ -697,9 +697,11 @@
     }
     const t = normalize(text);
     const matched = DATA.courses.filter((c) => {
-      if (c.required) return false; // 必修は自動登録なので、選択肢の除外判定には使わない
       const n = normalize(c.name);
-      return n.length >= 3 && t.includes(n);
+      if (n.length < 3 || !t.includes(n)) return false;
+      // 必修は「数学基礎」のような短い名前が別の語に紛れやすいので、4文字未満は照合しない
+      if (c.required && n.length < 4) return false;
+      return true;
     });
     const earned = earnedFromRows(parseCreditRows(text));
     return { matched, earned, pages: pdf.numPages };
