@@ -763,3 +763,8 @@ button.cat-head .cat-num { margin-left: auto; }
 
 button.cc-mark { background: none; border: 0; cursor: pointer; padding: 4px 6px; font-family: inherit; }
 .plan-sub { margin: 16px 0 2px; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+
+button.group-head { width: 100%; background: none; border: 0; padding: 0; margin-bottom: 6px; cursor: pointer; font-family: inherit; text-align: left; }
+.group-arrow { margin-left: auto; color: var(--muted); font-size: 12px; }
+.group-courses { margin: 6px 0 2px; }
+.group.is-open .group-courses { display: block; }

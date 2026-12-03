@@ -20,7 +20,8 @@
     /* プラン：無料版は手動入力のみ、会員版はPDF読み取りと科目群判定が使える */
     plan: new URLSearchParams(location.search).get("plan") === "pro" ? "pro" : "free",
     manual: {},
-    openCats: new Set()
+    openCats: new Set(),
+    openGroups: new Set()
   };
 
   const isPro = () => state.plan === "pro";
@@ -255,7 +256,7 @@
         const done = rem === 0;
         const open = state.openCats.has(cat.id);
         const count = DATA.courses.filter(
-          (c) => c.category === cat.id && !c.required && !taken.has(c.code)
+          (c) => c.category === cat.id && !c.required && !c.group && !taken.has(c.code)
         ).length;
         const hint =
           count && rem > 0
@@ -336,25 +337,29 @@
 
     const rem = remainingOf(id, earned);
     if (rem <= 0) {
-      box.innerHTML = reqHtml + '<p class="empty">選択必修・選択は充足済みです</p>';
+      box.innerHTML = reqHtml + '<p class="empty">この区分は充足済みです</p>';
       return;
     }
+    /* 選必（科目群）は下の「選択必修の科目群」から選ぶので、ここでは扱わない */
     const list = DATA.courses
       .filter(
         (c) =>
           c.category === id &&
           !c.required &&
+          !c.group &&
           !taken.has(c.code) &&
           !takenNames.has(normalize(c.name))
       )
       .sort(sortFn);
     if (!list.length) {
-      box.innerHTML = reqHtml + '<p class="empty">選択できる科目がありません</p>';
+      box.innerHTML =
+        reqHtml +
+        '<p class="empty">この区分に選べる選択科目はありません（選択必修は下の科目群から選べます）</p>';
       return;
     }
     box.innerHTML =
       reqHtml +
-      (reqs.length ? '<p class="cc-sub">選択必修・選択</p>' : "") +
+      (reqs.length ? '<p class="cc-sub">この区分の選択科目</p>' : "") +
       list
         .map((c) => {
           const on = state.selected.has(c.code);
@@ -427,21 +432,83 @@
             (e + eg >= g.required ? "（充足見込み）" : "（あと" + (g.required - e - eg) + "単位）") +
             "</span>"
           : "";
+        const open = state.openGroups.has(g.id);
         return (
-          '<div class="group ' + (rem === 0 ? "is-done" : "") + '">' +
-          '<div class="group-head">' +
+          '<div class="group ' + (rem === 0 ? "is-done" : "") + (open ? " is-open" : "") + '">' +
+          '<button class="group-head" type="button" data-group="' + g.id + '">' +
           '<span class="group-sym">' + g.id + "</span>" +
           '<span class="group-name">' + g.name + "</span>" +
           status +
-          "</div>" +
+          '<span class="group-arrow" aria-hidden="true">' + (open ? "▾" : "▸") + "</span>" +
+          "</button>" +
           '<div class="bar bar-sm"><div class="bar-fill" data-w="' + pct + '" style="width:0%;background:' + color + '"></div></div>' +
           '<div class="group-meta">' + e + " / " + g.required + "単位 ・ " + g.rule + enLine + "</div>" +
+          '<div class="group-courses" data-group-body="' + g.id + '" hidden></div>' +
           "</div>"
         );
       })
       .join("");
     requestAnimationFrame(() => {
       $$("#group-list .bar-fill").forEach((el) => (el.style.width = el.dataset.w + "%"));
+    });
+    $$("#group-list .group-head").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.group;
+        if (state.openGroups.has(id)) state.openGroups.delete(id);
+        else state.openGroups.add(id);
+        renderGroups();
+      });
+    });
+    state.openGroups.forEach((id) => fillGroupCourses(id));
+  }
+
+  /* 科目群の中から選べる科目（選必）を出す */
+  function fillGroupCourses(gid) {
+    const box = document.querySelector('[data-group-body="' + gid + '"]');
+    if (!box) return;
+    box.hidden = false;
+    const earned = computeStats().earned;
+    const taken = new Set(state.transcript.map((c) => c.code));
+    const termOrder = { "前期": 0, "後期": 1, "通年": 2, "集中": 3 };
+    const list = DATA.courses
+      .filter((c) => c.group === gid && !taken.has(c.code))
+      .sort(
+        (a, b) =>
+          a.year - b.year ||
+          (termOrder[a.term] || 9) - (termOrder[b.term] || 9) ||
+          a.code.localeCompare(b.code)
+      );
+    if (!list.length) {
+      box.innerHTML = '<p class="empty">この群の科目はすべて修得済みです</p>';
+      return;
+    }
+    box.innerHTML = list
+      .map((c) => {
+        const on = state.selected.has(c.code);
+        const en = state.enrolled.has(c.code);
+        return (
+          '<div class="cc-row' + (on ? " is-on" : "") + (en ? " is-enrolled" : "") + '">' +
+          '<button class="cc-pick" type="button" data-pick="' + c.code + '">' +
+          '<span class="cc-name">' + c.name + "</span>" +
+          '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
+          "</button>" +
+          '<button class="cc-enroll" type="button" data-enroll2="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>" +
+          '<button class="cc-mark" type="button" data-pick="' + c.code + '" aria-label="計画に追加">' + (en ? "—" : on ? "✓" : "＋") + "</button>" +
+          "</div>"
+        );
+      })
+      .join("");
+    $$('[data-group-body="' + gid + '"] .cc-pick, [data-group-body="' + gid + '"] .cc-mark').forEach((el) => {
+      el.addEventListener("click", () => {
+        toggleCourse(el.dataset.pick, earned);
+        renderGroups();
+      });
+    });
+    $$('[data-group-body="' + gid + '"] .cc-enroll').forEach((el) => {
+      el.addEventListener("click", () => {
+        toggleEnrolled(el.dataset.enroll2, earned);
+        renderGroups();
+      });
     });
   }
 
