@@ -37,6 +37,7 @@
 
   /* 科目の評価を1行で（一覧用） */
   function revLine(c) {
+    if (!isPro()) return ' ・ <span class="cc-lock">評価はプレミアム版</span>';
     return "";
   }
 
@@ -641,7 +642,26 @@
   /* ---------------- modal ---------------- */
   /* ---------------- 科目の評価 ---------------- */
 
+  function openUpsell() {
+    $("#modal-title").textContent = "プレミアム版の機能";
+    $("#modal-body").innerHTML =
+      '<p class="rev-note">科目の評価・コメントはプレミアム版で見られます。</p>' +
+      '<div class="rev-actions"><button class="btn btn-primary btn-sm" id="upgrade-btn" type="button">プレミアム版に切り替える</button></div>';
+    $("#modal").hidden = false;
+    document.body.classList.add("no-scroll");
+    const b = $("#upgrade-btn");
+    if (b)
+      b.addEventListener("click", () => {
+        closeModal();
+        togglePlan();
+      });
+  }
+
   function openReview(code) {
+    if (!isPro()) {
+      openUpsell();
+      return;
+    }
     const c = byCode(code);
     const r = DATA.reviews && DATA.reviews[code];
     if (!c || !r) return;
