@@ -13,11 +13,32 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="style.css?v=25" />
+  <link rel="stylesheet" href="style.css?v=26" />
 </head>
 <body>
   <button id="plan-switch" class="plan-switch" type="button" aria-label="プランを切り替える">無料版</button>
   <div class="app">
+
+    <!-- ============ Login ============ -->
+    <section id="screen-login" class="screen">
+      <div class="login-wrap">
+        <div class="brand">
+          <div class="brand-mark">単</div>
+          <div class="brand-text">
+            <strong>履修ナビ</strong>
+            <span>PROTOTYPE</span>
+          </div>
+        </div>
+        <h1 class="login-title">ようこそ</h1>
+        <p class="lead">ユーザー名を入力して、履修ナビをはじめましょう。</p>
+        <form id="login-form" class="login-form">
+          <label class="login-label" for="login-name">ユーザー名</label>
+          <input id="login-name" class="login-input" type="text" maxlength="20" placeholder="例：山田 太郎" autocomplete="nickname" />
+          <button class="btn btn-primary" type="submit">はじめる</button>
+          <p class="login-hint">※ このプロトタイプでは認証を行いません。入力した名前は端末内にだけ保存されます。</p>
+        </form>
+      </div>
+    </section>
 
     <!-- ============ Landing ============ -->
     <section id="screen-landing" class="screen is-active">
@@ -39,6 +60,7 @@
           <li><span class="pt-ico">✓</span>必修の未修得を自動で検出</li>
           <li><span class="pt-ico">✓</span>選択必修の科目群（◆▲■□◎★☆）の不足も判定</li>
           <li><span class="pt-ico">✓</span>修得済みの科目は選択肢から自動で除外</li>
+          <li><span class="pt-ico">✓</span>科目ごとに先輩の評価（難易度・出席・試験）が見られる</li>
           <li><span class="pt-ico">✓</span>PDFは端末内で処理。外部に送信しません</li>
         </ul>
 
@@ -66,6 +88,7 @@
       <header class="topbar">
         <div>
           <h2 class="topbar-title">履修ダッシュボード</h2>
+          <p class="topbar-user" id="user-line" hidden></p>
         </div>
         <button id="btn-reset" class="icon-btn" aria-label="最初に戻る">↺</button>
       </header>
@@ -144,8 +167,8 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="data.js?v=25"></script>
-  <script src="app.js?v=25"></script>
+  <script src="data.js?v=26"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>
 

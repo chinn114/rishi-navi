@@ -21,7 +21,8 @@
     plan: new URLSearchParams(location.search).get("plan") === "pro" ? "pro" : "free",
     manual: {},
     openCats: new Set(),
-    openGroups: new Set()
+    openGroups: new Set(),
+    user: ""
   };
 
   const isPro = () => state.plan === "pro";
@@ -34,12 +35,43 @@
 
   const byCode = (code) => DATA.courses.find((c) => c.code === code);
 
+  /* 科目の「先輩の評価」ボタン */
+  function rateBtn(c) {
+    const r = DATA.reviews && DATA.reviews[c.code];
+    return (
+      '<button class="cc-rate" type="button" data-rev="' + c.code + '" aria-label="先輩の評価を見る">★' +
+      (r ? r.stars.toFixed(1) : "—") +
+      "</button>"
+    );
+  }
+
   /* ---------------- screen ---------------- */
   function show(name) {
     $$(".screen").forEach((el) => el.classList.toggle("is-active", el.id === "screen-" + name));
     const sw = $("#plan-switch");
     if (sw) sw.hidden = name !== "landing";
     window.scrollTo(0, 0);
+  }
+
+  /* ---------------- ログイン（見た目だけ） ---------------- */
+  function savedUser() {
+    try {
+      return localStorage.getItem("rishi-navi-user") || "";
+    } catch (e) {
+      return null; /* localStorage が使えない環境ではログイン画面を出さない */
+    }
+  }
+
+  function applyUser(name) {
+    state.user = name || "";
+    try {
+      if (state.user) localStorage.setItem("rishi-navi-user", state.user);
+    } catch (e) {}
+    const line = $("#user-line");
+    if (line) {
+      line.hidden = !state.user;
+      line.textContent = state.user ? "こんにちは、" + state.user + "さん" : "";
+    }
   }
 
   /* ---------------- data ---------------- */
@@ -411,6 +443,7 @@
             '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
             tag +
             "</button>" +
+            rateBtn(c) +
             '<button class="cc-enroll" type="button" data-enroll2="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>" +
             '<button class="cc-mark" type="button" data-pick="' + c.code + '" aria-label="計画に追加">' +
             (en ? "—" : on ? "✓" : "＋") +
@@ -536,6 +569,7 @@
           '<span class="cc-name">' + c.name + "</span>" +
           '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
           "</button>" +
+          rateBtn(c) +
           '<button class="cc-enroll" type="button" data-enroll2="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>" +
           '<button class="cc-mark" type="button" data-pick="' + c.code + '" aria-label="計画に追加">' + (en ? "—" : on ? "✓" : "＋") + "</button>" +
           "</div>"
@@ -612,6 +646,46 @@
   }
 
   /* ---------------- modal ---------------- */
+  /* ---------------- 科目の評価 ---------------- */
+  function stars5(v) {
+    const r = Math.max(0, Math.min(5, Math.round(v)));
+    return "★★★★★".slice(0, r) + "☆☆☆☆☆".slice(0, 5 - r);
+  }
+
+  function openReview(code) {
+    const c = byCode(code);
+    const r = DATA.reviews && DATA.reviews[code];
+    if (!c || !r) return;
+    const diff = ["", "やさしい", "ふつう", "やや難", "難しい", "かなり難しい"][r.difficulty] || "ふつう";
+    const att = ["", "ほぼ不要", "ゆるい", "ふつう", "厳しい", "かなり厳しい"][r.attendance] || "ふつう";
+    const tags = r.tags.map((t) => '<span class="rev-tag">' + t + "</span>").join("");
+    const comments = r.comments
+      .map(
+        (cm) =>
+          '<li class="rev-comment"><p>' + cm.text + '</p><span class="rev-by">' + cm.year + "年生・先輩</span></li>"
+      )
+      .join("");
+    $("#modal-title").textContent = "先輩の評価";
+    $("#modal-body").innerHTML =
+      '<div class="rev-head">' +
+      '<p class="rev-meta">' + c.code + " ・ " + c.credits + "単位 ・ " + c.year + "年" + c.term + "</p>" +
+      '<h4 class="rev-name">' + c.name + "</h4>" +
+      '<div class="rev-score"><strong>' + r.stars.toFixed(1) + "</strong>" +
+      '<span class="rev-stars">' + stars5(r.stars) + "</span>" +
+      '<small>' + r.count + "件の先輩の声</small></div>" +
+      "</div>" +
+      '<div class="rev-metrics">' +
+      '<div><span>難易度</span><strong>' + diff + "</strong></div>" +
+      '<div><span>出席</span><strong>' + att + "</strong></div>" +
+      '<div><span>試験</span><strong>' + r.exam + "</strong></div>" +
+      "</div>" +
+      (tags ? '<div class="rev-tags">' + tags + "</div>" : "") +
+      '<p class="rev-sub">先輩のコメント</p><ul class="rev-list">' + comments + "</ul>" +
+      '<p class="rev-note">※ プロトタイプ用のサンプルです。実際の受講者の声ではありません。</p>';
+    $("#modal").hidden = false;
+    document.body.classList.add("no-scroll");
+  }
+
   function openPlan() {
     const sel = Array.from(state.selected).map(byCode).filter(Boolean);
     const credits = sel.reduce((s, c) => s + c.credits, 0);
@@ -944,11 +1018,29 @@
     $("#modal").addEventListener("click", (e) => {
       if (e.target.id === "modal") closeModal();
     });
+    document.addEventListener("click", (e) => {
+      const el = e.target && e.target.closest ? e.target.closest("[data-rev]") : null;
+      if (el) openReview(el.dataset.rev);
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !$("#modal").hidden) closeModal();
     });
 
-    show("landing");
+    const form = $("#login-form");
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = ($("#login-name").value || "").trim();
+        if (!v) return;
+        applyUser(v);
+        show("landing");
+      });
+    }
+
+    const saved = savedUser();
+    applyUser(saved || "");
+    if (saved === "") show("login");
+    else show("landing");
     applyPlanUI();
 
     /* ?demo=1 でダッシュボードを直接開く（発表・スクショ用） */

@@ -780,3 +780,33 @@ button.group-head { width: 100%; background: none; border: 0; padding: 0; margin
 .pt-row.is-left { margin-top: 6px; padding-top: 8px; border-top: 1px dashed #c3d3f5; color: #1d4ed8; }
 .pt-row.is-left strong { font-size: 19px; color: #1d4ed8; }
 .pt-meta { margin: 6px 0 0; font-size: 10px; color: #64748b; }
+/* ===== ログイン（見た目だけ） ===== */
+.login-wrap { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px calc(32px + env(safe-area-inset-bottom)); }
+.login-title { margin: 22px 0 6px; font-size: 26px; color: #0f172a; }
+.login-form { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.login-label { font-size: 12px; font-weight: 700; color: #475569; }
+.login-input { height: 50px; border: 1px solid #d6ddea; border-radius: 12px; padding: 0 14px; font-size: 16px; background: #fff; color: #0f172a; }
+.login-input:focus { outline: 2px solid #93b4f7; border-color: #1d4ed8; }
+.login-hint { margin: 4px 0 0; font-size: 10.5px; color: #8492a6; line-height: 1.6; }
+.topbar-user { margin: 2px 0 0; font-size: 11px; color: #64748b; }
+
+/* ===== 科目の評価 ===== */
+.cc-rate { flex: 0 0 auto; border: 1px solid #f0c36b; background: #fff8e6; color: #a16a00; border-radius: 8px; font-size: 10.5px; font-weight: 700; padding: 4px 5px; align-self: center; }
+.rev-meta { margin: 0; font-size: 11px; color: #8492a6; }
+.rev-name { margin: 4px 0 10px; font-size: 18px; color: #0f172a; }
+.rev-score { display: flex; align-items: baseline; gap: 8px; }
+.rev-score strong { font-size: 40px; line-height: 1; color: #1d4ed8; }
+.rev-stars { color: #f5a623; font-size: 15px; letter-spacing: 1px; }
+.rev-score small { color: #8492a6; font-size: 10.5px; }
+.rev-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.rev-metrics div { background: #f5f7fb; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.rev-metrics span { font-size: 10px; color: #8492a6; }
+.rev-metrics strong { font-size: 13px; color: #0f172a; }
+.rev-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.rev-tag { font-size: 10.5px; background: #eef3ff; color: #1d4ed8; border-radius: 999px; padding: 3px 9px; }
+.rev-sub { margin: 12px 0 6px; font-size: 11.5px; font-weight: 700; color: #475569; }
+.rev-list { list-style: none; margin: 0; padding: 0; }
+.rev-comment { padding: 10px 0; border-bottom: 1px solid #eef1f6; }
+.rev-comment p { margin: 0 0 4px; font-size: 12.5px; line-height: 1.7; color: #334155; }
+.rev-by { font-size: 10px; color: #8492a6; }
+.rev-note { margin: 12px 0 0; font-size: 10px; color: #94a3b8; }
