@@ -35,14 +35,10 @@
 
   const byCode = (code) => DATA.courses.find((c) => c.code === code);
 
-  /* 科目の「先輩の評価」ボタン */
-  function rateBtn(c) {
+  /* 科目の評価を1行で（一覧用） */
+  function revLine(c) {
     const r = DATA.reviews && DATA.reviews[c.code];
-    return (
-      '<button class="cc-rate" type="button" data-rev="' + c.code + '" aria-label="先輩の評価を見る">★' +
-      (r ? r.stars.toFixed(1) : "—") +
-      "</button>"
-    );
+    return r ? " ・ ★" + r.stars.toFixed(1) + "（" + r.count + "件）" : "";
   }
 
   /* ---------------- screen ---------------- */
@@ -438,12 +434,11 @@
               : "";
           return (
             '<div class="cc-row' + (on ? " is-on" : "") + (en ? " is-enrolled" : "") + '">' +
-            '<button class="cc-pick" type="button" data-pick="' + c.code + '">' +
+            '<button class="cc-pick cc-open" type="button" data-rev="' + c.code + '" aria-label="科目の詳細と評価を見る">' +
             '<span class="cc-name">' + c.name + "</span>" +
-            '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
+            '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + revLine(c) + "</span>" +
             tag +
             "</button>" +
-            rateBtn(c) +
             '<button class="cc-enroll" type="button" data-enroll2="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>" +
             '<button class="cc-mark" type="button" data-pick="' + c.code + '" aria-label="計画に追加">' +
             (en ? "—" : on ? "✓" : "＋") +
@@ -452,7 +447,7 @@
           );
         })
         .join("");
-    $$('[data-cat-body="' + id + '"] .cc-pick, [data-cat-body="' + id + '"] .cc-mark').forEach((el) => {
+    $$('[data-cat-body="' + id + '"] .cc-mark').forEach((el) => {
       el.addEventListener("click", () => {
         toggleCourse(el.dataset.pick, earned);
         renderCategories(earned);
@@ -565,18 +560,17 @@
         const en = state.enrolled.has(c.code);
         return (
           '<div class="cc-row' + (on ? " is-on" : "") + (en ? " is-enrolled" : "") + '">' +
-          '<button class="cc-pick" type="button" data-pick="' + c.code + '">' +
+          '<button class="cc-pick cc-open" type="button" data-rev="' + c.code + '" aria-label="科目の詳細と評価を見る">' +
           '<span class="cc-name">' + c.name + "</span>" +
-          '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + "</span>" +
+          '<span class="cc-line">' + c.credits + "単位 ・ " + c.year + "年" + c.term + revLine(c) + "</span>" +
           "</button>" +
-          rateBtn(c) +
           '<button class="cc-enroll" type="button" data-enroll2="' + c.code + '">' + (en ? "履修中" : "履修中にする") + "</button>" +
           '<button class="cc-mark" type="button" data-pick="' + c.code + '" aria-label="計画に追加">' + (en ? "—" : on ? "✓" : "＋") + "</button>" +
           "</div>"
         );
       })
       .join("");
-    $$('[data-group-body="' + gid + '"] .cc-pick, [data-group-body="' + gid + '"] .cc-mark').forEach((el) => {
+    $$('[data-group-body="' + gid + '"] .cc-mark').forEach((el) => {
       el.addEventListener("click", () => {
         toggleCourse(el.dataset.pick, earned);
         renderGroups();
@@ -681,9 +675,31 @@
       "</div>" +
       (tags ? '<div class="rev-tags">' + tags + "</div>" : "") +
       '<p class="rev-sub">先輩のコメント</p><ul class="rev-list">' + comments + "</ul>" +
+      '<div class="rev-actions">' +
+      (state.selected.has(code)
+        ? '<span class="rev-state">✓ 計画に追加済み</span>'
+        : '<button class="btn btn-primary btn-sm" id="rev-add" type="button">この科目を計画に追加</button>') +
+      (state.enrolled.has(code)
+        ? '<span class="rev-state is-en">履修中</span>'
+        : '<button class="btn btn-ghost btn-sm" id="rev-en" type="button">履修中にする</button>') +
+      "</div>" +
       '<p class="rev-note">※ プロトタイプ用のサンプルです。実際の受講者の声ではありません。</p>';
     $("#modal").hidden = false;
     document.body.classList.add("no-scroll");
+    const addBtn = $("#rev-add");
+    if (addBtn)
+      addBtn.addEventListener("click", () => {
+        toggleCourse(code, computeStats().earned);
+        closeModal();
+        renderDashboard();
+      });
+    const enBtn = $("#rev-en");
+    if (enBtn)
+      enBtn.addEventListener("click", () => {
+        toggleEnrolled(code, computeStats().earned);
+        closeModal();
+        renderDashboard();
+      });
   }
 
   function openPlan() {
