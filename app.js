@@ -1045,10 +1045,11 @@
       });
     }
 
+    /* 名前は毎回入力してもらう（前回の名前は初期値として入れておく） */
     const saved = savedUser();
+    if (saved) $("#login-name").value = saved;
     applyUser(saved || "");
-    if (saved === "") show("login");
-    else show("landing");
+    show("login");
     applyPlanUI();
 
     /* ?demo=1 でダッシュボードを直接開く（発表・スクショ用） */

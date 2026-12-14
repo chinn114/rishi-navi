@@ -2,7 +2,7 @@
    - 同一オリジンのファイルは network-first（更新が即反映）
    - オフライン時はキャッシュから返す
 */
-const CACHE = "rishi-navi-v24";
+const CACHE = "rishi-navi-v25";
 const ASSETS = [
   "./",
   "./index.html",
