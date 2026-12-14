@@ -37,8 +37,7 @@
 
   /* 科目の評価を1行で（一覧用） */
   function revLine(c) {
-    const r = DATA.reviews && DATA.reviews[c.code];
-    return r ? " ・ ★" + r.stars.toFixed(1) + "（" + r.count + "件）" : "";
+    return "";
   }
 
   /* ---------------- screen ---------------- */
@@ -641,10 +640,6 @@
 
   /* ---------------- modal ---------------- */
   /* ---------------- 科目の評価 ---------------- */
-  function stars5(v) {
-    const r = Math.max(0, Math.min(5, Math.round(v)));
-    return "★★★★★".slice(0, r) + "☆☆☆☆☆".slice(0, 5 - r);
-  }
 
   function openReview(code) {
     const c = byCode(code);
@@ -656,17 +651,14 @@
     const comments = r.comments
       .map(
         (cm) =>
-          '<li class="rev-comment"><p>' + cm.text + '</p><span class="rev-by">' + cm.year + "年生・先輩</span></li>"
+          '<li class="rev-comment"><p>' + cm.text + '</p><span class="rev-by">' + cm.year + "年生</span></li>"
       )
       .join("");
-    $("#modal-title").textContent = "先輩の評価";
+    $("#modal-title").textContent = "科目の評価";
     $("#modal-body").innerHTML =
       '<div class="rev-head">' +
       '<p class="rev-meta">' + c.code + " ・ " + c.credits + "単位 ・ " + c.year + "年" + c.term + "</p>" +
       '<h4 class="rev-name">' + c.name + "</h4>" +
-      '<div class="rev-score"><strong>' + r.stars.toFixed(1) + "</strong>" +
-      '<span class="rev-stars">' + stars5(r.stars) + "</span>" +
-      '<small>' + r.count + "件の先輩の声</small></div>" +
       "</div>" +
       '<div class="rev-metrics">' +
       '<div><span>難易度</span><strong>' + diff + "</strong></div>" +
@@ -674,7 +666,7 @@
       '<div><span>試験</span><strong>' + r.exam + "</strong></div>" +
       "</div>" +
       (tags ? '<div class="rev-tags">' + tags + "</div>" : "") +
-      '<p class="rev-sub">先輩のコメント</p><ul class="rev-list">' + comments + "</ul>" +
+      '<p class="rev-sub">コメント</p><ul class="rev-list">' + comments + "</ul>" +
       '<div class="rev-actions">' +
       (state.selected.has(code)
         ? '<span class="rev-state">✓ 計画に追加済み</span>'
